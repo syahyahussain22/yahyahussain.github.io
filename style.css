@@ -1,0 +1,712 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background:
+        linear-gradient(rgba(4, 10, 18, 0.35), rgba(4, 10, 18, 0.52)),
+        radial-gradient(
+            circle at top,
+            rgba(0, 255, 157, 0.18),
+            transparent 35%
+        ),
+        url("https://upload.wikimedia.org/wikipedia/commons/9/92/Neymar_PSG.jpg")
+            center top / cover fixed no-repeat,
+        linear-gradient(135deg, #07111f, #0b1d35 45%, #081423 100%);
+    color: #f7fbff;
+}
+
+.page-shell {
+    width: min(1150px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 40px 0 60px;
+}
+
+.hero {
+    text-align: center;
+    padding: 80px 24px 50px;
+}
+
+.eyebrow {
+    color: #66ffd1;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+}
+
+.hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4.8rem);
+    line-height: 1.1;
+    margin-bottom: 20px;
+    text-shadow: 0 0 18px rgba(102, 255, 209, 0.35);
+}
+
+.hero-text {
+    max-width: 760px;
+    margin: 0 auto 28px;
+    font-size: 1.08rem;
+    line-height: 1.8;
+    color: #d8e8f7;
+}
+
+.hero-button {
+    display: inline-block;
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #00ff9d, #00c2ff);
+    color: #07111f;
+    text-decoration: none;
+    font-weight: 700;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+    box-shadow: 0 10px 30px rgba(0, 194, 255, 0.25);
+}
+
+.hero-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px rgba(0, 255, 157, 0.28);
+}
+
+.about-card,
+.gallery-section,
+.video-section,
+.game-section,
+.audio-section {
+    background: rgba(8, 20, 35, 0.58);
+    border: 1px solid rgba(102, 255, 209, 0.18);
+    border-radius: 24px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+
+.about-card {
+    max-width: 980px;
+    margin: 0 auto 34px;
+    padding: 34px 28px;
+    text-align: center;
+}
+
+.about-card h2,
+.gallery-section h2,
+.video-section h2,
+.game-section h2,
+.audio-section h2 {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    margin-bottom: 18px;
+    color: #ffffff;
+}
+
+.about-card p {
+    max-width: 840px;
+    margin: 0 auto;
+    color: #d4e4f3;
+    line-height: 1.9;
+    font-size: 1.02rem;
+}
+
+.gallery-section {
+    padding: 34px 24px 40px;
+    text-align: center;
+    margin-bottom: 34px;
+}
+
+.gallery {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+}
+
+.image-card {
+    width: min(100%, 320px);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.image-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, 0.3);
+}
+
+.image-card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+.image-card h3 {
+    padding: 18px;
+    font-size: 1.15rem;
+    color: #ebf8ff;
+}
+
+.video-section {
+    padding: 34px 24px 40px;
+    text-align: center;
+}
+
+.video-text {
+    max-width: 760px;
+    margin: 0 auto;
+    color: #d4e4f3;
+    line-height: 1.8;
+}
+
+.video-grid {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+}
+
+.video-card {
+    width: min(100%, 340px);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.video-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, 0.3);
+}
+
+.video-frame {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000;
+}
+
+.video-card iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.video-card h3 {
+    padding: 18px;
+    font-size: 1.15rem;
+    color: #ebf8ff;
+}
+
+.game-section {
+    padding: 34px 24px 40px;
+    text-align: center;
+    margin-top: 34px;
+    background:
+        linear-gradient(rgba(17, 10, 36, 0.92), rgba(6, 9, 22, 0.95)),
+        rgba(8, 20, 35, 0.58);
+    border: 2px solid rgba(255, 224, 102, 0.3);
+    box-shadow:
+        0 0 0 3px rgba(19, 9, 31, 0.9),
+        0 18px 40px rgba(0, 0, 0, 0.3),
+        0 0 26px rgba(255, 76, 160, 0.14);
+    font-family: "Press Start 2P", "Courier New", monospace;
+}
+
+.game-section h2 {
+    color: #ffe56b;
+    font-size: clamp(1.35rem, 2.4vw, 2rem);
+    line-height: 1.45;
+    text-shadow: 3px 3px 0 rgba(255, 76, 160, 0.35);
+}
+
+.game-text {
+    max-width: 760px;
+    margin: 0 auto 24px;
+    color: #8ff7e2;
+    line-height: 1.95;
+    font-size: 0.72rem;
+}
+
+.game-panel {
+    width: min(100%, 860px);
+    margin: 0 auto;
+    padding: 16px;
+    border: 2px solid rgba(104, 255, 232, 0.22);
+    border-radius: 12px;
+    background: rgba(3, 7, 18, 0.42);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.03);
+}
+
+.game-status {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    min-width: 140px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: rgba(17, 25, 40, 0.96);
+    border: 2px solid rgba(104, 255, 232, 0.24);
+    box-shadow:
+        inset 0 -4px 0 rgba(0, 0, 0, 0.24),
+        0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.stat-card span {
+    display: block;
+    color: #8ff7e2;
+    font-size: 0.56rem;
+    margin-bottom: 10px;
+    line-height: 1.7;
+}
+
+.stat-card strong {
+    font-size: 1.12rem;
+    color: #ffe56b;
+    text-shadow: 2px 2px 0 rgba(255, 76, 160, 0.35);
+}
+
+.reset-button,
+.control-button,
+.shoot-button {
+    border: 2px solid rgba(38, 17, 0, 0.72);
+    cursor: pointer;
+    font-weight: 700;
+    color: #1d0d1f;
+    background: linear-gradient(180deg, #ffe56b, #ff8a3d);
+    box-shadow:
+        inset 0 -4px 0 rgba(120, 48, 12, 0.38),
+        0 8px 18px rgba(0, 0, 0, 0.22);
+    font-family: "Press Start 2P", "Courier New", monospace;
+    text-transform: uppercase;
+}
+
+.reset-button {
+    padding: 14px 22px;
+    border-radius: 8px;
+    font-size: 0.56rem;
+}
+
+.shoot-button {
+    min-width: 170px;
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-size: 0.56rem;
+}
+
+.football-field {
+    position: relative;
+    height: 520px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 4px solid rgba(214, 255, 125, 0.72);
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08))
+            center / 4px 100% no-repeat,
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.04) 0 4px,
+            rgba(0, 0, 0, 0) 4px 8px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            rgba(63, 167, 63, 0.98) 0 80px,
+            rgba(38, 129, 38, 0.98) 80px 160px
+        );
+    box-shadow:
+        inset 0 0 0 2px rgba(16, 64, 16, 0.82),
+        0 0 22px rgba(146, 255, 113, 0.12);
+    outline: none;
+}
+
+.football-field:focus {
+    box-shadow:
+        inset 0 0 0 2px rgba(16, 64, 16, 0.82),
+        0 0 0 4px rgba(255, 229, 107, 0.26),
+        0 0 24px rgba(255, 76, 160, 0.12);
+}
+
+.goal-post {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    width: 220px;
+    height: 26px;
+    transform: translateX(-50%);
+    border: 4px solid #f7fbff;
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.goal-box {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 290px;
+    height: 120px;
+    transform: translateX(-50%);
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    border-top: 0;
+}
+
+.center-circle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 110px;
+    height: 110px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.32);
+}
+
+.football-player,
+.goalkeeper-player,
+.defender-player {
+    position: absolute;
+    width: 68px;
+    height: 98px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.goalkeeper-player {
+    top: 44px;
+    left: 0;
+    --keeper-dive-x: 0px;
+    --keeper-dive-y: 0px;
+    --keeper-dive-rotate: 0deg;
+    --keeper-scale: 1;
+    transform: translate(var(--keeper-dive-x), var(--keeper-dive-y))
+        rotate(var(--keeper-dive-rotate)) scale(var(--keeper-scale));
+    transform-origin: center bottom;
+    transition: transform 0.18s ease-out;
+}
+
+.football-player {
+    left: 0;
+    top: 0;
+}
+
+.defender-player {
+    top: 0;
+    left: 0;
+}
+
+.player-name {
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(8, 8, 20, 0.88);
+    border: 2px solid rgba(255, 229, 107, 0.22);
+    color: #8ff7e2;
+    font-size: 0.45rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1.6;
+}
+
+.player-head {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffd7b0, #f0b78e);
+    border: 2px solid rgba(7, 17, 31, 0.12);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+}
+
+.player-body {
+    position: relative;
+    width: 56px;
+    height: 48px;
+    margin-top: 6px;
+    border-radius: 14px 14px 12px 12px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.player-body::before,
+.player-body::after {
+    content: "";
+    position: absolute;
+    bottom: -18px;
+    width: 14px;
+    height: 22px;
+    border-radius: 0 0 10px 10px;
+    background: #12203a;
+}
+
+.player-body::before {
+    left: 10px;
+}
+
+.player-body::after {
+    right: 10px;
+}
+
+.football-player .player-body {
+    background: linear-gradient(180deg, #ffe45a, #24b95a);
+    border: 2px solid rgba(18, 47, 103, 0.24);
+}
+
+.goalkeeper-player .player-body {
+    background: linear-gradient(180deg, #4c6b98, #162034);
+    border: 2px solid rgba(236, 243, 255, 0.15);
+}
+
+.defender-player .player-body {
+    background: linear-gradient(180deg, #ffffff, #d8dfe8);
+    border: 2px solid rgba(20, 28, 40, 0.14);
+}
+
+.football-player .player-body::before,
+.football-player .player-body::after {
+    background: #1f3c8f;
+}
+
+.goalkeeper-player .player-body::before,
+.goalkeeper-player .player-body::after {
+    background: #e8edf7;
+}
+
+.defender-player .player-body::before,
+.defender-player .player-body::after {
+    background: #202734;
+}
+
+.football-player .player-head {
+    background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Neymar_PSG.jpg");
+    box-shadow:
+        0 0 0 2px rgba(255, 234, 90, 0.75),
+        0 4px 10px rgba(0, 0, 0, 0.14);
+}
+
+.goalkeeper-player .player-head {
+    background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Gianluigi_Buffon_(2014).jpg");
+    box-shadow:
+        0 0 0 2px rgba(136, 170, 220, 0.75),
+        0 4px 10px rgba(0, 0, 0, 0.14);
+}
+
+.defender-player .player-head {
+    background-image: url("https://commons.wikimedia.org/wiki/Special:FilePath/Sergio_Ramos_Interview_2021.jpg");
+    box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.82),
+        0 4px 10px rgba(0, 0, 0, 0.14);
+}
+
+.player-number {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.football {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid rgba(7, 17, 31, 0.12);
+    background: radial-gradient(
+        circle at 30% 30%,
+        #ffffff 0 34%,
+        #dfe7f1 35% 100%
+    );
+    box-shadow:
+        inset 0 -4px 0 rgba(0, 0, 0, 0.08),
+        0 8px 14px rgba(0, 0, 0, 0.22);
+    z-index: 4;
+    transition: transform 0.12s ease-out;
+}
+
+.football::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    background: rgba(7, 17, 31, 0.12);
+}
+
+.game-message {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    width: min(90%, 520px);
+    padding: 12px 16px;
+    border-radius: 6px;
+    background: rgba(8, 8, 20, 0.92);
+    border: 2px solid rgba(104, 255, 232, 0.22);
+    color: #8ff7e2;
+    font-size: 0.55rem;
+    letter-spacing: 0.5px;
+    line-height: 1.8;
+}
+
+.goal-flash {
+    animation: goalFlash 0.35s ease;
+}
+
+@keyframes goalFlash {
+    0% {
+        box-shadow:
+            inset 0 0 0 2px rgba(16, 64, 16, 0.82),
+            0 0 0 rgba(0, 0, 0, 0);
+    }
+    50% {
+        box-shadow:
+            inset 0 0 0 2px rgba(16, 64, 16, 0.82),
+            0 0 26px rgba(255, 76, 160, 0.42),
+            0 0 40px rgba(255, 229, 107, 0.26);
+    }
+    100% {
+        box-shadow:
+            inset 0 0 0 2px rgba(16, 64, 16, 0.82),
+            0 0 0 rgba(0, 0, 0, 0);
+    }
+}
+
+.touch-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.control-row {
+    display: flex;
+    gap: 12px;
+}
+
+.control-button {
+    width: 62px;
+    height: 62px;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.audio-section {
+    padding: 34px 24px 40px;
+    text-align: center;
+    margin-top: 34px;
+}
+
+.audio-text {
+    max-width: 760px;
+    margin: 0 auto 24px;
+    color: #d4e4f3;
+    line-height: 1.8;
+}
+
+.audio-card {
+    width: min(100%, 700px);
+    margin: 0 auto;
+    padding: 28px 22px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, 0.22);
+}
+
+.audio-card h3 {
+    margin-bottom: 16px;
+    color: #ebf8ff;
+    font-size: 1.15rem;
+}
+
+.audio-player {
+    width: min(100%, 560px);
+    filter: drop-shadow(0 0 12px rgba(0, 255, 157, 0.2));
+}
+
+@media (max-width: 700px) {
+    .page-shell {
+        width: min(100% - 20px, 100%);
+    }
+
+    .hero {
+        padding: 60px 14px 40px;
+    }
+
+    .about-card,
+    .gallery-section,
+    .video-section,
+    .game-section,
+    .audio-section {
+        border-radius: 18px;
+    }
+
+    .football-field {
+        height: 440px;
+    }
+
+    .football-player,
+    .goalkeeper-player {
+        --keeper-scale: 0.92;
+    }
+
+    .football-player,
+    .defender-player {
+        transform: scale(0.92);
+        transform-origin: center;
+    }
+
+    .goal-post {
+        width: 180px;
+    }
+
+    .goal-box {
+        width: 240px;
+    }
+
+    .game-text,
+    .game-message,
+    .reset-button,
+    .shoot-button,
+    .player-name,
+    .stat-card span {
+        font-size: 0.48rem;
+    }
+
+    .stat-card strong {
+        font-size: 0.95rem;
+    }
+}
