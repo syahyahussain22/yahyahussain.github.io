@@ -8,9 +8,14 @@
     </head>
     <body>
         <div class="page-shell">
+            <div class="ramadan-corner" aria-label="Ramadan decoration">
+                <span class="ramadan-moon" aria-hidden="true"></span>
+            </div>
+
             <header class="hero">
                 <p class="eyebrow">Gaming Style Football Page</p>
                 <h1>Syed Muhammad Yahya Hussain</h1>
+                <p class="ramadan-message">Happy Ramadan</p>
                 <p class="hero-text">
                     Welcome to a football-inspired gaming page full of energy,
                     lights, and match-day excitement. The world of football is
@@ -202,23 +207,39 @@
                 </section>
 
                 <section class="game-section" id="play-game">
-                    <h2>Playable Football Challenge</h2>
+                    <h2>2-Player Football Match</h2>
                     <p class="game-text">
-                        Move the player with the arrow keys or `W A S D`, then
-                        press `Space` or the Shoot button to score past the
-                        goalkeeper.
+                        Play a direct 2-player match on one keyboard. Score in
+                        the top or bottom goal and race for the best match
+                        rewards.
                     </p>
 
                     <div class="game-panel">
                         <div class="game-status">
                             <div class="stat-card">
-                                <span>Goals</span>
+                                <span>Home Goals</span>
                                 <strong id="goal-count">0</strong>
                             </div>
 
                             <div class="stat-card">
-                                <span>Saves</span>
+                                <span>Away Goals</span>
                                 <strong id="save-count">0</strong>
+                            </div>
+
+                            <div class="stat-card prize-card" id="prize-card">
+                                <span>Prize</span>
+                                <div class="prize-display">
+                                    <span
+                                        class="prize-icon"
+                                        id="prize-icon"
+                                        aria-hidden="true"
+                                        >🔒</span
+                                    >
+                                    <strong id="prize-name">Locked</strong>
+                                </div>
+                                <small class="prize-tier" id="prize-tier"
+                                    >Score to unlock</small
+                                >
                             </div>
 
                             <button
@@ -230,31 +251,110 @@
                             </button>
                         </div>
 
+                        <div class="challenge-modes" aria-label="Match modes">
+                            <span class="challenge-title">Match Mode</span>
+                            <div class="challenge-buttons">
+                                <button
+                                    class="challenge-button is-active"
+                                    type="button"
+                                    data-match-mode="local"
+                                >
+                                    Local
+                                </button>
+                                <button
+                                    class="challenge-button"
+                                    type="button"
+                                    data-match-mode="solo"
+                                >
+                                    Play Alone
+                                </button>
+                            </div>
+                            <p class="challenge-rule" id="mode-rule">
+                                Local: Player 1 controls Neymar with W A S D +
+                                F. Player 2 controls Ramos with Arrow Keys + L.
+                            </p>
+                        </div>
+
                         <div
                             class="football-field"
                             id="football-field"
                             tabindex="0"
                             aria-label="Playable football field"
                         >
-                            <div class="goal-post" id="goal-post"></div>
-                            <div class="goal-box"></div>
-                            <div class="center-circle"></div>
+                            <div class="broadcast-hud" aria-hidden="true">
+                                <span class="broadcast-live">LIVE</span>
+                                <div class="broadcast-scoreboard">
+                                    <span
+                                        class="broadcast-team"
+                                        id="broadcast-home-team"
+                                        >NEYMAR XI</span
+                                    >
+                                    <strong
+                                        class="broadcast-score"
+                                        id="broadcast-score"
+                                        >0 : 0</strong
+                                    >
+                                    <span
+                                        class="broadcast-team"
+                                        id="broadcast-away-team"
+                                        >RAMOS XI</span
+                                    >
+                                </div>
+                                <span class="broadcast-mode" id="broadcast-mode"
+                                    >2-Player Match</span
+                                >
+                            </div>
 
                             <div
-                                class="keeper goalkeeper-player"
-                                id="keeper"
+                                class="stadium-crowd crowd-top"
+                                aria-hidden="true"
+                            ></div>
+                            <div
+                                class="stadium-crowd crowd-bottom"
+                                aria-hidden="true"
+                            ></div>
+                            <div
+                                class="stadium-crowd crowd-left"
+                                aria-hidden="true"
+                            ></div>
+                            <div
+                                class="stadium-crowd crowd-right"
+                                aria-hidden="true"
+                            ></div>
+
+                            <div class="goal-post" id="goal-post"></div>
+                            <div
+                                class="goal-post goal-post-bottom"
+                                id="home-goal-post"
+                            ></div>
+                            <div
+                                class="goalkeeper-player away-goalkeeper"
+                                id="away-goalkeeper"
                                 aria-hidden="true"
                             >
                                 <span class="player-head"></span>
                                 <span class="player-body">
                                     <span class="player-number">1</span>
                                 </span>
-                                <span class="player-name">Buffon</span>
+                                <span class="player-name">Away GK</span>
                             </div>
+                            <div
+                                class="goal-box penalty-box penalty-box-top"
+                            ></div>
+                            <div class="goal-area goal-area-top"></div>
+                            <div class="penalty-spot penalty-spot-top"></div>
+                            <div class="penalty-arc penalty-arc-top"></div>
+                            <div class="halfway-line"></div>
+                            <div class="center-circle"></div>
+                            <div class="center-spot"></div>
+                            <div class="penalty-box penalty-box-bottom"></div>
+                            <div class="goal-area goal-area-bottom"></div>
+                            <div class="penalty-spot penalty-spot-bottom"></div>
+                            <div class="penalty-arc penalty-arc-bottom"></div>
 
                             <div
-                                class="striker football-player"
-                                id="striker"
+                                class="football-player home-player"
+                                id="home-player"
                                 aria-hidden="true"
                             >
                                 <span class="player-head"></span>
@@ -265,8 +365,8 @@
                             </div>
 
                             <div
-                                class="defender defender-player"
-                                id="defender"
+                                class="defender-player away-player"
+                                id="away-player"
                                 aria-hidden="true"
                             >
                                 <span class="player-head"></span>
@@ -276,56 +376,102 @@
                                 <span class="player-name">Ramos</span>
                             </div>
 
+                            <div
+                                class="goalkeeper-player home-goalkeeper"
+                                id="home-goalkeeper"
+                                aria-hidden="true"
+                            >
+                                <span class="player-head"></span>
+                                <span class="player-body">
+                                    <span class="player-number">13</span>
+                                </span>
+                                <span class="player-name">Home GK</span>
+                            </div>
+
                             <div class="football" id="football"></div>
+                            <div
+                                class="celebration-popup"
+                                id="celebration-popup"
+                                aria-hidden="true"
+                            >
+                                <span class="celebration-label">Goal!</span>
+                                <div class="celebration-player"></div>
+                                <p
+                                    class="celebration-text"
+                                    id="celebration-text"
+                                >
+                                    Neymar scores!
+                                </p>
+                                <strong
+                                    class="celebration-prize"
+                                    id="celebration-prize"
+                                    >Golden Boot</strong
+                                >
+                            </div>
                             <p class="game-message" id="game-message">
-                                Move the player and shoot at the goal.
+                                Match ready. Player 1 uses WASD + F, and Player
+                                2 uses Arrow Keys + L.
                             </p>
                         </div>
 
-                        <div class="touch-controls" aria-label="Game controls">
-                            <button
-                                class="control-button"
-                                type="button"
-                                data-dx="0"
-                                data-dy="-1"
-                            >
-                                ▲
-                            </button>
-
-                            <div class="control-row">
-                                <button
-                                    class="control-button"
-                                    type="button"
-                                    data-dx="-1"
-                                    data-dy="0"
-                                >
-                                    ◀
-                                </button>
-                                <button
-                                    class="control-button"
-                                    type="button"
-                                    data-dx="0"
-                                    data-dy="1"
-                                >
-                                    ▼
-                                </button>
-                                <button
-                                    class="control-button"
-                                    type="button"
-                                    data-dx="1"
-                                    data-dy="0"
-                                >
-                                    ▶
-                                </button>
+                        <div
+                            class="multiplayer-help"
+                            aria-label="Match controls"
+                        >
+                            <div class="controls-card">
+                                <div class="control-columns">
+                                    <div>
+                                        <span class="control-title"
+                                            >Player 1</span
+                                        >
+                                        <p class="control-line">
+                                            Move: `W A S D`
+                                        </p>
+                                        <p class="control-line">Kick: `F`</p>
+                                    </div>
+                                    <div>
+                                        <span
+                                            class="control-title"
+                                            id="secondary-control-title"
+                                            >Player 2</span
+                                        >
+                                        <p
+                                            class="control-line"
+                                            id="secondary-control-move"
+                                        >
+                                            Move: Arrow Keys
+                                        </p>
+                                        <p
+                                            class="control-line"
+                                            id="secondary-control-kick"
+                                        >
+                                            Kick: `L`
+                                        </p>
+                                    </div>
+                                </div>
+                                <p class="helper-note" id="helper-note">
+                                    Click the field first so the keyboard
+                                    controls stay locked to the match.
+                                </p>
                             </div>
 
-                            <button
-                                class="shoot-button"
-                                id="shoot-ball"
-                                type="button"
-                            >
-                                Shoot ⚽
-                            </button>
+                            <div class="control-actions">
+                                <button
+                                    class="shoot-button"
+                                    id="shoot-ball"
+                                    type="button"
+                                >
+                                    Kick Ball ⚽
+                                </button>
+                                <button
+                                    class="control-button fullscreen-button"
+                                    id="toggle-fullscreen"
+                                    type="button"
+                                    aria-pressed="false"
+                                >
+                                    Fullscreen
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </section>

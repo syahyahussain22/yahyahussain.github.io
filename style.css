@@ -23,9 +23,55 @@ body {
 }
 
 .page-shell {
+    position: relative;
     width: min(1150px, calc(100% - 32px));
     margin: 0 auto;
     padding: 40px 0 60px;
+}
+
+.ramadan-corner {
+    position: absolute;
+    top: 18px;
+    right: 6px;
+    width: 86px;
+    height: 86px;
+    z-index: 5;
+}
+
+.ramadan-corner::after {
+    content: "✦";
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    color: #fff4b0;
+    font-size: 1.7rem;
+    text-shadow:
+        0 0 10px rgba(255, 232, 145, 0.8),
+        0 0 20px rgba(255, 214, 92, 0.42);
+}
+
+.ramadan-moon {
+    position: relative;
+    display: block;
+    width: 60px;
+    height: 60px;
+    margin: 16px 0 0 8px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffe991, #f6c64f);
+    box-shadow:
+        0 0 18px rgba(255, 223, 130, 0.45),
+        0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.ramadan-moon::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 21px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(7, 17, 34, 0.96);
 }
 
 .hero {
@@ -46,6 +92,35 @@ body {
     line-height: 1.1;
     margin-bottom: 20px;
     text-shadow: 0 0 18px rgba(102, 255, 209, 0.35);
+}
+
+.ramadan-message {
+    margin: 0 auto 20px;
+    color: #ffe991;
+    font-size: clamp(1.3rem, 3vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    animation: ramadanGlow 3.2s ease-in-out infinite;
+    text-shadow:
+        0 0 12px rgba(255, 232, 145, 0.45),
+        0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+@keyframes ramadanGlow {
+    0%,
+    100% {
+        text-shadow:
+            0 0 10px rgba(255, 232, 145, 0.3),
+            0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    50% {
+        text-shadow:
+            0 0 18px rgba(255, 232, 145, 0.72),
+            0 0 28px rgba(255, 214, 92, 0.38),
+            0 8px 20px rgba(0, 0, 0, 0.2);
+    }
 }
 
 .hero-text {
@@ -217,39 +292,63 @@ body {
     text-align: center;
     margin-top: 34px;
     background:
-        linear-gradient(rgba(17, 10, 36, 0.92), rgba(6, 9, 22, 0.95)),
+        linear-gradient(
+            135deg,
+            rgba(1, 21, 60, 0.97),
+            rgba(6, 11, 29, 0.97) 42%,
+            rgba(19, 89, 176, 0.9) 100%
+        ),
         rgba(8, 20, 35, 0.58);
-    border: 2px solid rgba(255, 224, 102, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
-        0 0 0 3px rgba(19, 9, 31, 0.9),
-        0 18px 40px rgba(0, 0, 0, 0.3),
-        0 0 26px rgba(255, 76, 160, 0.14);
-    font-family: "Press Start 2P", "Courier New", monospace;
+        0 24px 54px rgba(0, 0, 0, 0.32),
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 18px 52px rgba(33, 126, 255, 0.18);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .game-section h2 {
-    color: #ffe56b;
+    color: #f8fcff;
     font-size: clamp(1.35rem, 2.4vw, 2rem);
     line-height: 1.45;
-    text-shadow: 3px 3px 0 rgba(255, 76, 160, 0.35);
+    text-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 }
 
 .game-text {
     max-width: 760px;
     margin: 0 auto 24px;
-    color: #8ff7e2;
-    line-height: 1.95;
-    font-size: 0.72rem;
+    color: #dcecff;
+    line-height: 1.8;
+    font-size: 0.96rem;
 }
 
 .game-panel {
-    width: min(100%, 860px);
+    width: min(100%, 920px);
     margin: 0 auto;
-    padding: 16px;
-    border: 2px solid rgba(104, 255, 232, 0.22);
-    border-radius: 12px;
-    background: rgba(3, 7, 18, 0.42);
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.03);
+    padding: 20px;
+    border: 1px solid rgba(124, 187, 255, 0.24);
+    border-radius: 24px;
+    background: linear-gradient(
+        180deg,
+        rgba(6, 14, 30, 0.78),
+        rgba(4, 10, 22, 0.66)
+    );
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 18px 36px rgba(0, 0, 0, 0.24);
+}
+
+.game-panel:fullscreen {
+    width: 100%;
+    min-height: 100%;
+    max-width: none;
+    padding: 24px;
+    border-radius: 0;
+    overflow: auto;
+}
+
+.game-panel:fullscreen .football-field {
+    height: clamp(600px, 72vh, 840px);
 }
 
 .game-status {
@@ -261,66 +360,240 @@ body {
     margin-bottom: 20px;
 }
 
+.challenge-modes {
+    margin: 0 auto 18px;
+    padding: 16px 18px;
+    border: 1px solid rgba(150, 205, 255, 0.18);
+    border-radius: 20px;
+    background: rgba(4, 14, 30, 0.56);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.challenge-title {
+    display: block;
+    margin-bottom: 12px;
+    color: #f8fcff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.challenge-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.challenge-button {
+    min-width: 120px;
+    padding: 12px 20px;
+    border: 1px solid rgba(149, 205, 255, 0.18);
+    border-radius: 999px;
+    background: linear-gradient(
+        180deg,
+        rgba(18, 42, 80, 0.96),
+        rgba(9, 22, 48, 0.96)
+    );
+    color: #e9f6ff;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 10px 18px rgba(0, 0, 0, 0.18);
+    transition:
+        transform 0.18s ease,
+        background 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.challenge-button:hover,
+.challenge-button.is-active {
+    transform: translateY(-2px);
+    border-color: rgba(255, 214, 92, 0.72);
+    color: #00142f;
+    background: linear-gradient(180deg, #ffe77b, #f7b53a);
+    box-shadow:
+        inset 0 -3px 0 rgba(138, 86, 12, 0.32),
+        0 0 18px rgba(255, 229, 107, 0.2);
+}
+
+.challenge-rule {
+    margin-top: 12px;
+    color: #cfe4ff;
+    font-size: 0.84rem;
+    line-height: 1.65;
+}
+
 .stat-card {
     min-width: 140px;
-    padding: 14px 18px;
-    border-radius: 8px;
-    background: rgba(17, 25, 40, 0.96);
-    border: 2px solid rgba(104, 255, 232, 0.24);
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: linear-gradient(
+        180deg,
+        rgba(7, 19, 40, 0.92),
+        rgba(5, 12, 25, 0.92)
+    );
+    border: 1px solid rgba(126, 190, 255, 0.2);
     box-shadow:
-        inset 0 -4px 0 rgba(0, 0, 0, 0.24),
-        0 8px 18px rgba(0, 0, 0, 0.18);
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 12px 22px rgba(0, 0, 0, 0.18);
 }
 
 .stat-card span {
     display: block;
-    color: #8ff7e2;
-    font-size: 0.56rem;
+    color: #afceef;
+    font-size: 0.78rem;
+    font-weight: 700;
     margin-bottom: 10px;
-    line-height: 1.7;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 .stat-card strong {
-    font-size: 1.12rem;
-    color: #ffe56b;
-    text-shadow: 2px 2px 0 rgba(255, 76, 160, 0.35);
+    font-size: 1.35rem;
+    color: #ffffff;
+    text-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+.prize-card {
+    min-width: 180px;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.prize-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.prize-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 229, 107, 0.22);
+    background: rgba(8, 8, 20, 0.82);
+    font-size: 1.15rem;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+
+.prize-card strong {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+.prize-tier {
+    display: block;
+    margin-top: 10px;
+    color: #cfe4ff;
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
+.prize-card.is-unlocked {
+    border-color: rgba(255, 229, 107, 0.72);
+    background: linear-gradient(
+        180deg,
+        rgba(54, 35, 7, 0.96),
+        rgba(26, 18, 8, 0.98)
+    );
+    box-shadow:
+        inset 0 -4px 0 rgba(0, 0, 0, 0.24),
+        0 0 18px rgba(255, 229, 107, 0.24);
+    transform: translateY(-2px);
+}
+
+.prize-card.is-unlocked strong {
+    color: #fff4a3;
+    animation: prizePulse 0.8s ease;
+}
+
+.prize-card.is-unlocked .prize-icon {
+    border-color: rgba(255, 229, 107, 0.7);
+    background: radial-gradient(circle at 30% 30%, #fff3a8, #f3a72d 72%);
+    box-shadow:
+        inset 0 -3px 0 rgba(120, 48, 12, 0.28),
+        0 0 14px rgba(255, 229, 107, 0.24);
+}
+
+.prize-card.is-upgrading {
+    animation: prizeCardPop 0.45s ease;
+}
+
+.prize-card.is-upgrading .prize-icon {
+    animation: prizeSpin 0.65s ease;
 }
 
 .reset-button,
 .control-button,
 .shoot-button {
-    border: 2px solid rgba(38, 17, 0, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     cursor: pointer;
     font-weight: 700;
-    color: #1d0d1f;
-    background: linear-gradient(180deg, #ffe56b, #ff8a3d);
+    color: #f8fcff;
+    background: linear-gradient(180deg, #0f57c8, #0a3a86);
     box-shadow:
-        inset 0 -4px 0 rgba(120, 48, 12, 0.38),
-        0 8px 18px rgba(0, 0, 0, 0.22);
-    font-family: "Press Start 2P", "Courier New", monospace;
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 10px 20px rgba(0, 0, 0, 0.2);
+    font-family: inherit;
     text-transform: uppercase;
 }
 
 .reset-button {
     padding: 14px 22px;
-    border-radius: 8px;
-    font-size: 0.56rem;
+    border-radius: 999px;
+    font-size: 0.86rem;
 }
 
 .shoot-button {
     min-width: 170px;
     padding: 14px 24px;
-    border-radius: 8px;
-    font-size: 0.56rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    background: linear-gradient(180deg, #ffd85d, #f7ab25);
+    color: #091935;
+}
+
+.fullscreen-button {
+    min-width: 170px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    background: linear-gradient(180deg, #1a62db, #0b3174);
 }
 
 .football-field {
     position: relative;
-    height: 520px;
-    border-radius: 10px;
+    height: 600px;
+    border-radius: 24px;
     overflow: hidden;
-    border: 4px solid rgba(214, 255, 125, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     background:
+        linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.12),
+                rgba(255, 255, 255, 0) 22%
+            )
+            top / 100% 180px no-repeat,
+        radial-gradient(
+            circle at center,
+            rgba(255, 255, 255, 0.08),
+            transparent 58%
+        ),
         linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08))
             center / 4px 100% no-repeat,
         repeating-linear-gradient(
@@ -330,20 +603,253 @@ body {
         ),
         repeating-linear-gradient(
             90deg,
-            rgba(63, 167, 63, 0.98) 0 80px,
-            rgba(38, 129, 38, 0.98) 80px 160px
+            rgba(48, 150, 74, 0.98) 0 84px,
+            rgba(36, 122, 60, 0.98) 84px 168px
         );
     box-shadow:
-        inset 0 0 0 2px rgba(16, 64, 16, 0.82),
-        0 0 22px rgba(146, 255, 113, 0.12);
+        inset 0 0 0 2px rgba(16, 64, 16, 0.78),
+        0 30px 40px rgba(0, 0, 0, 0.24);
     outline: none;
+}
+
+.football-field::before,
+.football-field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.football-field::before {
+    inset: 0 0 auto 0;
+    height: 118px;
+    z-index: 0;
+    background:
+        linear-gradient(180deg, rgba(4, 8, 18, 0.82), rgba(4, 8, 18, 0.18)),
+        repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.06) 0 5px,
+            rgba(0, 0, 0, 0) 5px 18px
+        );
+}
+
+.football-field::after {
+    z-index: 0;
+    background:
+        radial-gradient(
+            circle at 50% -10%,
+            rgba(255, 255, 255, 0.18),
+            rgba(255, 255, 255, 0) 32%
+        ),
+        linear-gradient(
+            90deg,
+            rgba(1, 7, 19, 0.24),
+            rgba(1, 7, 19, 0) 16%,
+            rgba(1, 7, 19, 0) 84%,
+            rgba(1, 7, 19, 0.24)
+        );
 }
 
 .football-field:focus {
     box-shadow:
-        inset 0 0 0 2px rgba(16, 64, 16, 0.82),
-        0 0 0 4px rgba(255, 229, 107, 0.26),
-        0 0 24px rgba(255, 76, 160, 0.12);
+        inset 0 0 0 2px rgba(16, 64, 16, 0.78),
+        0 0 0 4px rgba(255, 214, 92, 0.22),
+        0 22px 42px rgba(12, 78, 194, 0.2);
+}
+
+.football-field.is-shot-active {
+    box-shadow:
+        inset 0 0 0 2px rgba(16, 64, 16, 0.78),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 24px 40px rgba(0, 0, 0, 0.24),
+        0 0 34px rgba(107, 198, 255, 0.26);
+}
+
+.football-field[data-mode="finesse"] {
+    border-color: rgba(121, 230, 255, 0.8);
+    box-shadow:
+        inset 0 0 0 2px rgba(16, 64, 16, 0.78),
+        0 22px 42px rgba(0, 0, 0, 0.22),
+        0 0 26px rgba(121, 230, 255, 0.18);
+}
+
+.football-field[data-mode="power"] {
+    border-color: rgba(255, 206, 107, 0.82);
+    box-shadow:
+        inset 0 0 0 2px rgba(16, 64, 16, 0.78),
+        0 22px 42px rgba(0, 0, 0, 0.22),
+        0 0 28px rgba(255, 206, 107, 0.2);
+}
+
+.stadium-crowd {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            circle at 10px 12px,
+            rgba(255, 232, 196, 0.9) 0 3px,
+            transparent 3.5px
+        ),
+        radial-gradient(
+            circle at 28px 14px,
+            rgba(245, 201, 158, 0.88) 0 3px,
+            transparent 3.5px
+        ),
+        radial-gradient(
+            circle at 46px 11px,
+            rgba(255, 230, 205, 0.88) 0 3px,
+            transparent 3.5px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255, 221, 108, 0.5),
+            rgba(92, 176, 255, 0.42),
+            rgba(255, 106, 145, 0.42),
+            rgba(133, 255, 168, 0.4)
+        ),
+        linear-gradient(180deg, rgba(10, 18, 34, 0.95), rgba(10, 18, 34, 0.28));
+    background-size:
+        56px 26px,
+        56px 26px,
+        56px 26px,
+        160px 100%,
+        100% 100%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 10px 24px rgba(0, 0, 0, 0.18);
+    opacity: 0.9;
+}
+
+.crowd-top,
+.crowd-bottom {
+    left: 18px;
+    right: 18px;
+    height: 76px;
+}
+
+.crowd-top {
+    top: 64px;
+    border-radius: 18px 18px 28px 28px;
+}
+
+.crowd-bottom {
+    bottom: 22px;
+    border-radius: 28px 28px 18px 18px;
+}
+
+.crowd-left,
+.crowd-right {
+    top: 148px;
+    bottom: 148px;
+    width: 24px;
+    background:
+        radial-gradient(
+            circle at 12px 12px,
+            rgba(255, 232, 196, 0.82) 0 3px,
+            transparent 3.5px
+        ),
+        linear-gradient(
+            180deg,
+            rgba(255, 221, 108, 0.36),
+            rgba(92, 176, 255, 0.32),
+            rgba(255, 106, 145, 0.3),
+            rgba(133, 255, 168, 0.3)
+        ),
+        linear-gradient(180deg, rgba(10, 18, 34, 0.9), rgba(10, 18, 34, 0.2));
+    background-size:
+        24px 24px,
+        100% 120px,
+        100% 100%;
+}
+
+.crowd-left {
+    left: 12px;
+    border-radius: 16px 24px 24px 16px;
+}
+
+.crowd-right {
+    right: 12px;
+    border-radius: 24px 16px 16px 24px;
+}
+
+.halfway-line,
+.center-circle,
+.center-spot,
+.penalty-box,
+.goal-area,
+.penalty-spot,
+.penalty-arc {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.broadcast-hud {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    right: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.broadcast-live,
+.broadcast-mode,
+.broadcast-scoreboard {
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(5, 13, 28, 0.74);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
+}
+
+.broadcast-live,
+.broadcast-mode {
+    padding: 10px 14px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f8fcff;
+}
+
+.broadcast-live {
+    color: #ffde72;
+}
+
+.broadcast-scoreboard {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 18px;
+}
+
+.broadcast-team {
+    color: #cfe3ff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.broadcast-score {
+    color: #ffffff;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+}
+
+.halfway-line {
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 4px;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.3);
 }
 
 .goal-post {
@@ -356,42 +862,149 @@ body {
     border: 4px solid #f7fbff;
     border-bottom: 0;
     border-radius: 4px 4px 0 0;
-    background: rgba(255, 255, 255, 0.12);
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.35) 0 7px,
+            rgba(255, 255, 255, 0.08) 7px 14px
+        ),
+        rgba(255, 255, 255, 0.12);
+    z-index: 1;
 }
 
-.goal-box {
+.goal-post-bottom {
+    top: auto;
+    bottom: 12px;
+    border-top: 0;
+    border-bottom: 4px solid #f7fbff;
+    border-radius: 0 0 4px 4px;
+}
+
+.goal-box,
+.penalty-box {
     position: absolute;
-    top: 0;
     left: 50%;
-    width: 290px;
-    height: 120px;
+    width: 300px;
+    height: 130px;
     transform: translateX(-50%);
     border: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.penalty-box-top {
+    top: 0;
     border-top: 0;
 }
 
+.penalty-box-bottom {
+    bottom: 0;
+    border-bottom: 0;
+}
+
+.goal-area {
+    left: 50%;
+    width: 160px;
+    height: 64px;
+    transform: translateX(-50%);
+    border: 3px solid rgba(255, 255, 255, 0.34);
+}
+
+.goal-area-top {
+    top: 0;
+    border-top: 0;
+}
+
+.goal-area-bottom {
+    bottom: 0;
+    border-bottom: 0;
+}
+
 .center-circle {
-    position: absolute;
     top: 50%;
     left: 50%;
-    width: 110px;
-    height: 110px;
+    width: 126px;
+    height: 126px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
     border: 3px solid rgba(255, 255, 255, 0.32);
+}
+
+.center-spot,
+.penalty-spot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.72);
+}
+
+.center-spot {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.penalty-spot {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.penalty-spot-top {
+    top: 96px;
+}
+
+.penalty-spot-bottom {
+    bottom: 96px;
+}
+
+.penalty-arc {
+    left: 50%;
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.28);
+    transform: translateX(-50%);
+}
+
+.penalty-arc-top {
+    top: 68px;
+    clip-path: inset(50% 0 0 0);
+}
+
+.penalty-arc-bottom {
+    bottom: 68px;
+    clip-path: inset(0 0 50% 0);
 }
 
 .football-player,
 .goalkeeper-player,
 .defender-player {
     position: absolute;
-    width: 68px;
-    height: 98px;
+    width: 72px;
+    height: 104px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    z-index: 2;
+    z-index: 3;
     pointer-events: none;
+    filter: drop-shadow(0 12px 12px rgba(0, 0, 0, 0.22));
+    transition:
+        transform 0.12s ease,
+        filter 0.12s ease;
+}
+
+.football-player::after,
+.goalkeeper-player::after,
+.defender-player::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    width: 46px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.22);
+    transform: translateX(-50%);
+    filter: blur(6px);
+    z-index: -1;
 }
 
 .goalkeeper-player {
@@ -419,26 +1032,26 @@ body {
 
 .player-name {
     margin-top: 6px;
-    padding: 4px 10px;
-    border-radius: 4px;
-    background: rgba(8, 8, 20, 0.88);
-    border: 2px solid rgba(255, 229, 107, 0.22);
-    color: #8ff7e2;
-    font-size: 0.45rem;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(4, 12, 26, 0.82);
+    border: 1px solid rgba(149, 205, 255, 0.16);
+    color: #f3fbff;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     white-space: nowrap;
-    line-height: 1.6;
+    line-height: 1.4;
 }
 
 .player-head {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: linear-gradient(180deg, #ffd7b0, #f0b78e);
-    border: 2px solid rgba(7, 17, 31, 0.12);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.16);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -483,6 +1096,14 @@ body {
     border: 2px solid rgba(236, 243, 255, 0.15);
 }
 
+.away-goalkeeper .player-body {
+    background: linear-gradient(180deg, #57b8ff, #12335f);
+}
+
+.home-goalkeeper .player-body {
+    background: linear-gradient(180deg, #ff964a, #8c2f15);
+}
+
 .defender-player .player-body {
     background: linear-gradient(180deg, #ffffff, #d8dfe8);
     border: 2px solid rgba(20, 28, 40, 0.14);
@@ -522,6 +1143,22 @@ body {
     box-shadow:
         0 0 0 2px rgba(255, 255, 255, 0.82),
         0 4px 10px rgba(0, 0, 0, 0.14);
+}
+
+.home-player .player-name {
+    border-color: rgba(255, 225, 92, 0.26);
+}
+
+.home-goalkeeper .player-name {
+    border-color: rgba(255, 157, 92, 0.34);
+}
+
+.away-player .player-name {
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.away-goalkeeper .player-name {
+    border-color: rgba(112, 198, 255, 0.34);
 }
 
 .player-number {
@@ -564,20 +1201,202 @@ body {
     background: rgba(7, 17, 31, 0.12);
 }
 
+.football::after {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 12px;
+    width: 54px;
+    height: 12px;
+    border-radius: 50%;
+    background: linear-gradient(
+        90deg,
+        rgba(109, 210, 255, 0.45),
+        rgba(109, 210, 255, 0)
+    );
+    filter: blur(6px);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition:
+        opacity 0.14s ease,
+        transform 0.14s ease;
+}
+
+.football.is-striking::after {
+    opacity: 1;
+    transform: scaleX(1.15);
+}
+
 .game-message {
     position: absolute;
     left: 50%;
     bottom: 18px;
     transform: translateX(-50%);
     width: min(90%, 520px);
-    padding: 12px 16px;
-    border-radius: 6px;
-    background: rgba(8, 8, 20, 0.92);
-    border: 2px solid rgba(104, 255, 232, 0.22);
+    padding: 13px 18px;
+    border-radius: 999px;
+    background: rgba(4, 12, 26, 0.78);
+    border: 1px solid rgba(149, 205, 255, 0.16);
+    color: #f3fbff;
+    font-size: 0.86rem;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+}
+
+.multiplayer-help {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.control-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+}
+
+.controls-card {
+    flex: 1 1 420px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(149, 205, 255, 0.16);
+    background: rgba(4, 14, 30, 0.58);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.control-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.control-title {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #ffe77b;
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.control-line,
+.helper-note {
+    margin: 0;
+    color: #d8e8f7;
+    line-height: 1.7;
+}
+
+.helper-note {
+    margin-top: 12px;
+    font-size: 0.84rem;
+}
+
+.celebration-popup {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.82);
+    z-index: 5;
+    background: radial-gradient(
+        circle,
+        rgba(18, 14, 41, 0.18) 0%,
+        rgba(18, 14, 41, 0.72) 58%,
+        rgba(4, 6, 18, 0.88) 100%
+    );
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+.celebration-popup::before,
+.celebration-popup::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(255, 229, 107, 0.28) 0%,
+        rgba(255, 76, 160, 0.12) 44%,
+        rgba(255, 76, 160, 0) 72%
+    );
+    animation: sparkleOrbit 1.8s linear infinite;
+}
+
+.celebration-popup::after {
+    width: 280px;
+    height: 280px;
+    animation-direction: reverse;
+    animation-duration: 2.4s;
+}
+
+.celebration-popup.is-active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.celebration-label {
+    position: relative;
+    z-index: 1;
+    color: #ffe56b;
+    font-size: 0.7rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 rgba(255, 76, 160, 0.45);
+}
+
+.celebration-player {
+    position: relative;
+    z-index: 1;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 4px solid rgba(255, 229, 107, 0.82);
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)),
+        url("https://commons.wikimedia.org/wiki/Special:FilePath/Neymar_PSG.jpg")
+            center 18% / cover no-repeat;
+    box-shadow:
+        0 0 0 6px rgba(255, 76, 160, 0.18),
+        0 18px 26px rgba(0, 0, 0, 0.32);
+}
+
+.celebration-popup.is-active .celebration-player {
+    animation: celebrationBounce 0.82s ease-in-out infinite;
+}
+
+.celebration-text,
+.celebration-prize {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+}
+
+.celebration-text {
+    max-width: 70%;
     color: #8ff7e2;
-    font-size: 0.55rem;
-    letter-spacing: 0.5px;
+    font-size: 0.54rem;
     line-height: 1.8;
+}
+
+.celebration-prize {
+    color: #fff4a3;
+    font-size: 0.62rem;
+    text-shadow: 2px 2px 0 rgba(255, 76, 160, 0.38);
 }
 
 .goal-flash {
@@ -603,12 +1422,82 @@ body {
     }
 }
 
+@keyframes prizePulse {
+    0% {
+        transform: scale(0.96);
+        text-shadow: 0 0 0 rgba(255, 229, 107, 0);
+    }
+    60% {
+        transform: scale(1.08);
+        text-shadow: 0 0 14px rgba(255, 229, 107, 0.42);
+    }
+    100% {
+        transform: scale(1);
+        text-shadow: 2px 2px 0 rgba(255, 76, 160, 0.35);
+    }
+}
+
+@keyframes prizeCardPop {
+    0% {
+        transform: scale(0.96);
+    }
+    55% {
+        transform: scale(1.04);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes prizeSpin {
+    0% {
+        transform: rotate(0deg) scale(0.92);
+    }
+    60% {
+        transform: rotate(360deg) scale(1.08);
+    }
+    100% {
+        transform: rotate(360deg) scale(1);
+    }
+}
+
+@keyframes celebrationBounce {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-2deg) scale(1);
+    }
+    25% {
+        transform: translateY(-12px) rotate(3deg) scale(1.04);
+    }
+    50% {
+        transform: translateY(-4px) rotate(-3deg) scale(1.08);
+    }
+    75% {
+        transform: translateY(-10px) rotate(2deg) scale(1.03);
+    }
+}
+
+@keyframes sparkleOrbit {
+    0% {
+        transform: scale(0.9) rotate(0deg);
+        opacity: 0.5;
+    }
+    50% {
+        transform: scale(1.08) rotate(180deg);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(0.9) rotate(360deg);
+        opacity: 0.5;
+    }
+}
+
 .touch-controls {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    margin-top: 18px;
+    gap: 14px;
+    margin-top: 20px;
 }
 
 .control-row {
@@ -617,10 +1506,10 @@ body {
 }
 
 .control-button {
-    width: 62px;
-    height: 62px;
-    border-radius: 8px;
-    font-size: 1rem;
+    width: 66px;
+    height: 66px;
+    border-radius: 18px;
+    font-size: 1.1rem;
 }
 
 .audio-section {
@@ -662,8 +1551,39 @@ body {
         width: min(100% - 20px, 100%);
     }
 
+    .ramadan-corner {
+        top: 12px;
+        right: 2px;
+        width: 64px;
+        height: 64px;
+    }
+
+    .ramadan-corner::after {
+        top: 1px;
+        right: 3px;
+        font-size: 1.25rem;
+    }
+
+    .ramadan-moon {
+        width: 44px;
+        height: 44px;
+        margin: 12px 0 0 6px;
+    }
+
+    .ramadan-moon::after {
+        top: 4px;
+        left: 16px;
+        width: 34px;
+        height: 34px;
+    }
+
     .hero {
         padding: 60px 14px 40px;
+    }
+
+    .ramadan-message {
+        margin-bottom: 16px;
+        letter-spacing: 0.05em;
     }
 
     .about-card,
@@ -675,7 +1595,7 @@ body {
     }
 
     .football-field {
-        height: 440px;
+        height: 500px;
     }
 
     .football-player,
@@ -693,20 +1613,174 @@ body {
         width: 180px;
     }
 
-    .goal-box {
+    .control-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .multiplayer-help {
+        gap: 14px;
+    }
+
+    .goal-box,
+    .penalty-box {
         width: 240px;
+        height: 104px;
+    }
+
+    .goal-area {
+        width: 128px;
+        height: 52px;
+    }
+
+    .penalty-spot-top {
+        top: 76px;
+    }
+
+    .penalty-spot-bottom {
+        bottom: 76px;
+    }
+
+    .penalty-arc {
+        width: 82px;
+        height: 82px;
+    }
+
+    .penalty-arc-top {
+        top: 56px;
+    }
+
+    .penalty-arc-bottom {
+        bottom: 56px;
     }
 
     .game-text,
     .game-message,
     .reset-button,
+    .control-button,
     .shoot-button,
     .player-name,
-    .stat-card span {
-        font-size: 0.48rem;
+    .stat-card span,
+    .challenge-button,
+    .challenge-title,
+    .challenge-rule {
+        font-size: 0.72rem;
     }
 
     .stat-card strong {
-        font-size: 0.95rem;
+        font-size: 1.05rem;
+    }
+
+    .prize-card strong {
+        font-size: 0.72rem;
+    }
+
+    .prize-tier,
+    .celebration-text,
+    .celebration-prize,
+    .celebration-label {
+        font-size: 0.4rem;
+    }
+
+    .prize-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+    }
+
+    .celebration-player {
+        width: 104px;
+        height: 104px;
+    }
+
+    .broadcast-hud {
+        gap: 8px;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .broadcast-live,
+    .broadcast-mode,
+    .broadcast-team {
+        font-size: 0.64rem;
+    }
+
+    .broadcast-score {
+        font-size: 0.84rem;
+    }
+
+    .game-panel:fullscreen {
+        padding: 12px 10px 16px;
+    }
+
+    .game-panel:fullscreen .game-status {
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .game-panel:fullscreen .stat-card {
+        flex: 1 1 calc(50% - 10px);
+        min-width: 118px;
+        padding: 12px 14px;
+    }
+
+    .game-panel:fullscreen .challenge-modes,
+    .game-panel:fullscreen .controls-card {
+        padding: 14px 12px;
+        border-radius: 16px;
+    }
+
+    .game-panel:fullscreen .challenge-buttons {
+        gap: 8px;
+    }
+
+    .game-panel:fullscreen .challenge-button {
+        flex: 1 1 140px;
+    }
+
+    .game-panel:fullscreen .football-field {
+        height: clamp(320px, 52vh, 420px);
+        border-radius: 18px;
+    }
+
+    .game-panel:fullscreen .game-message {
+        bottom: 12px;
+        width: min(94%, 360px);
+        padding: 10px 14px;
+        line-height: 1.45;
+    }
+
+    .game-panel:fullscreen .multiplayer-help {
+        gap: 10px;
+    }
+
+    .game-panel:fullscreen .controls-card {
+        flex-basis: 100%;
+    }
+
+    .game-panel:fullscreen .control-actions {
+        width: 100%;
+    }
+
+    .game-panel:fullscreen .shoot-button,
+    .game-panel:fullscreen .fullscreen-button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .game-panel:fullscreen .broadcast-hud {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        gap: 6px;
+    }
+
+    .game-panel:fullscreen .broadcast-scoreboard {
+        width: 100%;
+        justify-content: center;
+        gap: 10px;
+        padding: 8px 12px;
     }
 }

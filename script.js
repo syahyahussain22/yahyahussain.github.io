@@ -2,479 +2,1186 @@ const field = document.getElementById("football-field");
 
 if (field) {
     const ball = document.getElementById("football");
-    const striker = document.getElementById("striker");
-    const defender = document.getElementById("defender");
-    const keeper = document.getElementById("keeper");
-    const goal = document.getElementById("goal-post");
+    const topGoal = document.getElementById("goal-post");
+    const bottomGoal = document.getElementById("home-goal-post");
+    const homePlayerElement = document.getElementById("home-player");
+    const awayPlayerElement = document.getElementById("away-player");
+    const awayGoalkeeperElement = document.getElementById("away-goalkeeper");
+    const homeGoalkeeperElement = document.getElementById("home-goalkeeper");
     const goalCount = document.getElementById("goal-count");
     const saveCount = document.getElementById("save-count");
+    const prizeCard = document.getElementById("prize-card");
+    const prizeIcon = document.getElementById("prize-icon");
+    const prizeName = document.getElementById("prize-name");
+    const prizeTier = document.getElementById("prize-tier");
+    const broadcastScore = document.getElementById("broadcast-score");
+    const broadcastMode = document.getElementById("broadcast-mode");
+    const celebrationPopup = document.getElementById("celebration-popup");
+    const celebrationPlayer = document.querySelector(".celebration-player");
+    const celebrationText = document.getElementById("celebration-text");
+    const celebrationPrize = document.getElementById("celebration-prize");
     const message = document.getElementById("game-message");
     const resetButton = document.getElementById("reset-game");
     const shootButton = document.getElementById("shoot-ball");
-    const controlButtons = document.querySelectorAll(".control-button");
+    const fullscreenButton = document.getElementById("toggle-fullscreen");
+    const modeRule = document.getElementById("mode-rule");
+    const modeButtons = document.querySelectorAll("[data-match-mode]");
+    const fullscreenTarget = field.closest(".game-panel") || field;
+    const secondaryControlTitle = document.getElementById(
+        "secondary-control-title",
+    );
+    const secondaryControlMove = document.getElementById(
+        "secondary-control-move",
+    );
+    const secondaryControlKick = document.getElementById(
+        "secondary-control-kick",
+    );
+    const helperNote = document.getElementById("helper-note");
 
-    let goals = 0;
-    let saves = 0;
-    let playerX = 0;
-    let playerY = 0;
+    if (
+        !ball ||
+        !topGoal ||
+        !bottomGoal ||
+        !homePlayerElement ||
+        !awayPlayerElement ||
+        !awayGoalkeeperElement ||
+        !homeGoalkeeperElement ||
+        !goalCount ||
+        !saveCount ||
+        !prizeCard ||
+        !prizeIcon ||
+        !prizeName ||
+        !prizeTier ||
+        !broadcastScore ||
+        !broadcastMode ||
+        !celebrationPopup ||
+        !celebrationPlayer ||
+        !celebrationText ||
+        !celebrationPrize ||
+        !message ||
+        !resetButton ||
+        !shootButton ||
+        !fullscreenButton
+    ) {
+        throw new Error("2-player match markup is incomplete.");
+    }
+
+    const playerImages = {
+        home: "https://commons.wikimedia.org/wiki/Special:FilePath/Neymar_PSG.jpg",
+        away: "https://commons.wikimedia.org/wiki/Special:FilePath/Sergio_Ramos_Interview_2021.jpg",
+    };
+    const lockedPrize = {
+        icon: "🔒",
+        name: "Locked",
+        tier: "Score to unlock",
+        celebration: "Score to unlock the first reward!",
+    };
+    const prizeLevels = [
+        { icon: "🥉", name: "Bronze Boot", tier: "Goal 1 Reward" },
+        { icon: "🥈", name: "Silver Cup", tier: "Goal 2 Reward" },
+        { icon: "🥇", name: "Golden Ball", tier: "Goal 3 Reward" },
+        { icon: "💎", name: "Diamond Trophy", tier: "Goal 4 Reward" },
+        { icon: "👑", name: "King of the Pitch", tier: "Goal 5 Reward" },
+    ];
+    const trackedKeys = new Set([
+        "KeyW",
+        "KeyA",
+        "KeyS",
+        "KeyD",
+        "KeyF",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+        "KeyL",
+    ]);
+    const pressedKeys = new Set();
+    const ballSize = 36;
+    const playerWidth = 72;
+    const playerHeight = 104;
+    const goalkeeperWidth = 72;
+    const goalkeeperHeight = 104;
+    const fieldPadding = 12;
+    const stealDistance = 58;
+    const ballPickupDistance = 54;
+    const goalkeeperSaveDistance = 54;
+    const kickSpeed = 7.8;
+    let homeGoals = 0;
+    let awayGoals = 0;
     let ballX = 0;
     let ballY = 0;
-    let defenderX = 0;
-    let defenderY = 0;
-    let defenderDirection = 1;
-    let keeperX = 0;
-    let keeperDirection = 1;
-    let keeperDiveOffsetX = 0;
-    let keeperDiveOffsetY = 0;
-    let keeperDiveRotation = 0;
-    let keeperDiveTimer = 0;
-    let shotActive = false;
-    let shotVX = 0;
-    let shotVY = 0;
+    let ballVX = 0;
+    let ballVY = 0;
+    let ballOwner = "home";
+    let possessionCooldown = 0;
+    let goalLock = false;
     let restartTimer = 0;
-    let dribblePhase = 0;
-    let lastMoveDX = 0;
+    let celebrationTimer = 0;
+    let prizeTimer = 0;
+    let cheerNoiseBuffer = null;
+    let lastFrameTime = 0;
+    let currentMatchMode = "local";
+    let aiKickCooldown = 0;
 
-    const step = 18;
-    const defenderSpeed = 3.1;
-    const keeperSpeed = 4.8;
-    const keeperDiveDistance = 72;
-    const shotLift = -9;
-    const fieldPadding = 12;
+    const matchModes = {
+        local: {
+            label: "Local Match",
+            rule: "Local: Player 1 controls Neymar with W A S D + F. Player 2 controls Ramos with Arrow Keys + L.",
+            readyMessage:
+                "Match ready. Player 1 uses WASD + F, and Player 2 uses Arrow Keys + L.",
+            resizeMessage: "Field resized. Keep playing the local match!",
+            secondTitle: "Player 2",
+            secondMove: "Move: Arrow Keys",
+            secondKick: "Kick: `L`",
+            helperText:
+                "Click the field first so the keyboard controls stay locked to the match.",
+        },
+        solo: {
+            label: "Play Alone",
+            rule: "Play Alone: Control Neymar with W A S D + F while Ramos is controlled by the game.",
+            readyMessage:
+                "Play alone ready. Control Neymar with WASD + F while Ramos is AI.",
+            resizeMessage: "Field resized. Keep playing alone!",
+            secondTitle: "Opponent AI",
+            secondMove: "Move: Automatic",
+            secondKick: "Kick: Automatic",
+            helperText:
+                "Click the field first so your keyboard stays locked to Neymar.",
+        },
+    };
+
+    const players = {
+        home: {
+            key: "home",
+            name: "Neymar",
+            element: homePlayerElement,
+            image: playerImages.home,
+            move: {
+                up: "KeyW",
+                down: "KeyS",
+                left: "KeyA",
+                right: "KeyD",
+            },
+            kick: "KeyF",
+            baseSpeed: 4.7,
+            x: 0,
+            y: 0,
+            lastDirX: 0,
+            lastDirY: -1,
+            defaultDirX: 0,
+            defaultDirY: -1,
+        },
+        away: {
+            key: "away",
+            name: "Ramos",
+            element: awayPlayerElement,
+            image: playerImages.away,
+            move: {
+                up: "ArrowUp",
+                down: "ArrowDown",
+                left: "ArrowLeft",
+                right: "ArrowRight",
+            },
+            kick: "KeyL",
+            baseSpeed: 4.55,
+            x: 0,
+            y: 0,
+            lastDirX: 0,
+            lastDirY: 1,
+            defaultDirX: 0,
+            defaultDirY: 1,
+        },
+    };
+    const goalkeepers = {
+        away: {
+            key: "away",
+            name: "Away GK",
+            element: awayGoalkeeperElement,
+            goalElement: topGoal,
+            goalSide: "top",
+            baseSpeed: 4.2,
+            x: 0,
+            y: 0,
+            lastDirX: 0,
+            lastDirY: 1,
+            defaultDirX: 0,
+            defaultDirY: 1,
+        },
+        home: {
+            key: "home",
+            name: "Home GK",
+            element: homeGoalkeeperElement,
+            goalElement: bottomGoal,
+            goalSide: "bottom",
+            baseSpeed: 4.2,
+            x: 0,
+            y: 0,
+            lastDirX: 0,
+            lastDirY: -1,
+            defaultDirX: 0,
+            defaultDirY: -1,
+        },
+    };
 
     const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
-    function updateScore() {
-        goalCount.textContent = goals;
-        saveCount.textContent = saves;
+    function getCrowdAudioContext() {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) {
+            return null;
+        }
+
+        if (!getCrowdAudioContext.context) {
+            getCrowdAudioContext.context = new AudioContextClass();
+        }
+
+        return getCrowdAudioContext.context;
+    }
+
+    function unlockCrowdAudio() {
+        const audioContext = getCrowdAudioContext();
+
+        if (!audioContext || audioContext.state !== "suspended") {
+            return;
+        }
+
+        audioContext.resume().catch(() => {});
+    }
+
+    function getCheerNoiseBuffer(audioContext) {
+        if (cheerNoiseBuffer) {
+            return cheerNoiseBuffer;
+        }
+
+        const noiseLength = audioContext.sampleRate * 1.8;
+        cheerNoiseBuffer = audioContext.createBuffer(
+            1,
+            noiseLength,
+            audioContext.sampleRate,
+        );
+        const channelData = cheerNoiseBuffer.getChannelData(0);
+
+        for (let index = 0; index < noiseLength; index += 1) {
+            channelData[index] = (Math.random() * 2 - 1) * 0.65;
+        }
+
+        return cheerNoiseBuffer;
+    }
+
+    function playCrowdCheer() {
+        const audioContext = getCrowdAudioContext();
+
+        if (!audioContext || audioContext.state !== "running") {
+            return;
+        }
+
+        const startTime = audioContext.currentTime;
+        const noiseSource = audioContext.createBufferSource();
+        const bandPass = audioContext.createBiquadFilter();
+        const lowPass = audioContext.createBiquadFilter();
+        const noiseGain = audioContext.createGain();
+        const masterGain = audioContext.createGain();
+
+        noiseSource.buffer = getCheerNoiseBuffer(audioContext);
+        bandPass.type = "bandpass";
+        bandPass.frequency.value = 920;
+        bandPass.Q.value = 0.7;
+        lowPass.type = "lowpass";
+        lowPass.frequency.value = 1800;
+        noiseGain.gain.setValueAtTime(0.0001, startTime);
+        noiseGain.gain.exponentialRampToValueAtTime(0.28, startTime + 0.08);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 1.5);
+        masterGain.gain.value = 0.5;
+        noiseSource.connect(bandPass);
+        bandPass.connect(lowPass);
+        lowPass.connect(noiseGain);
+        noiseGain.connect(masterGain);
+        masterGain.connect(audioContext.destination);
+        noiseSource.start(startTime);
+        noiseSource.stop(startTime + 1.5);
     }
 
     function setMessage(text) {
         message.textContent = text;
     }
 
-    function syncBallToPlayer() {
-        const dribbleOffsetX = Math.sin(dribblePhase) * 8 + lastMoveDX * 4;
-        const dribbleOffsetY = Math.abs(Math.cos(dribblePhase)) * 4;
-
-        ballX =
-            playerX +
-            striker.offsetWidth / 2 -
-            ball.offsetWidth / 2 +
-            dribbleOffsetX;
-        ballY = playerY - ball.offsetHeight + 10 + dribbleOffsetY;
-        placeBall();
-        ball.style.transform = `rotate(${Math.sin(dribblePhase) * 18}deg)`;
+    function getCurrentMode() {
+        return matchModes[currentMatchMode] || matchModes.local;
     }
 
-    function placePlayer() {
-        const maxX = field.clientWidth - striker.offsetWidth - fieldPadding;
-        const minY = Math.max(field.clientHeight * 0.55, 220);
-        const maxY = field.clientHeight - striker.offsetHeight - 26;
+    function syncMatchModeUI() {
+        const mode = getCurrentMode();
 
-        playerX = clamp(playerX, fieldPadding, maxX);
-        playerY = clamp(playerY, minY, maxY);
+        modeButtons.forEach((button) => {
+            button.classList.toggle(
+                "is-active",
+                button.dataset.matchMode === currentMatchMode,
+            );
+        });
 
-        striker.style.left = `${playerX}px`;
-        striker.style.top = `${playerY}px`;
+        if (modeRule) {
+            modeRule.textContent = mode.rule;
+        }
 
-        if (!shotActive) {
-            syncBallToPlayer();
+        if (secondaryControlTitle) {
+            secondaryControlTitle.textContent = mode.secondTitle;
+        }
+
+        if (secondaryControlMove) {
+            secondaryControlMove.textContent = mode.secondMove;
+        }
+
+        if (secondaryControlKick) {
+            secondaryControlKick.textContent = mode.secondKick;
+        }
+
+        if (helperNote) {
+            helperNote.textContent = mode.helperText;
         }
     }
 
-    function placeBall() {
-        const maxX = field.clientWidth - ball.offsetWidth;
-        const maxY = field.clientHeight - ball.offsetHeight - 22;
-        ballX = clamp(ballX, 0, maxX);
-        ballY = clamp(ballY, 0, maxY);
+    function setMatchMode(modeKey) {
+        if (!matchModes[modeKey] || modeKey === currentMatchMode) {
+            syncMatchModeUI();
+            return;
+        }
+
+        currentMatchMode = modeKey;
+        pressedKeys.clear();
+        syncMatchModeUI();
+        resetMatch();
+        field.focus();
+    }
+
+    function updateScoreboard() {
+        const mode = getCurrentMode();
+        goalCount.textContent = String(homeGoals);
+        saveCount.textContent = String(awayGoals);
+        broadcastScore.textContent = `${homeGoals} : ${awayGoals}`;
+        broadcastMode.textContent = mode.label;
+    }
+
+    function getPrizeForGoal(totalGoals, scorerName) {
+        if (totalGoals <= 0) {
+            return lockedPrize;
+        }
+
+        const basePrize =
+            prizeLevels[Math.min(totalGoals, prizeLevels.length) - 1];
+
+        if (basePrize) {
+            return {
+                ...basePrize,
+                celebration: `${scorerName} unlocks the ${basePrize.name}!`,
+            };
+        }
+
+        return {
+            icon: "🏆",
+            name: `Legend Trophy ${totalGoals}`,
+            tier: `Goal ${totalGoals} Reward`,
+            celebration: `${scorerName} unlocks Legend Trophy ${totalGoals}!`,
+        };
+    }
+
+    function updatePrize(prize, unlocked) {
+        prizeIcon.textContent = prize.icon;
+        prizeName.textContent = prize.name;
+        prizeTier.textContent = prize.tier;
+        prizeCard.classList.toggle("is-unlocked", unlocked);
+        prizeCard.classList.remove("is-upgrading");
+        window.clearTimeout(prizeTimer);
+
+        if (unlocked) {
+            void prizeCard.offsetWidth;
+            prizeCard.classList.add("is-upgrading");
+            prizeTimer = window.setTimeout(() => {
+                prizeCard.classList.remove("is-upgrading");
+            }, 480);
+        }
+    }
+
+    function hideCelebration() {
+        celebrationPopup.classList.remove("is-active");
+        celebrationPopup.setAttribute("aria-hidden", "true");
+    }
+
+    function showCelebration(teamKey, prize) {
+        const player = players[teamKey];
+        celebrationPlayer.style.background =
+            `linear-gradient(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)), ` +
+            `url("${player.image}") center 18% / cover no-repeat`;
+        celebrationText.textContent = `${player.name} scores!`;
+        celebrationPrize.textContent = prize.celebration;
+        celebrationPopup.classList.add("is-active");
+        celebrationPopup.setAttribute("aria-hidden", "false");
+        window.clearTimeout(celebrationTimer);
+        celebrationTimer = window.setTimeout(hideCelebration, 1600);
+    }
+
+    function renderPlayer(player) {
+        player.element.style.left = `${player.x}px`;
+        player.element.style.top = `${player.y}px`;
+    }
+
+    function renderBall() {
         ball.style.left = `${ballX}px`;
         ball.style.top = `${ballY}px`;
     }
 
-    function placeDefender() {
-        const maxX = field.clientWidth - defender.offsetWidth - fieldPadding;
-        const minY = 160;
-        const maxY = field.clientHeight - defender.offsetHeight - 150;
-
-        defenderX = clamp(defenderX, fieldPadding, maxX);
-        defenderY = clamp(defenderY, minY, maxY);
-        defender.style.left = `${defenderX}px`;
-        defender.style.top = `${defenderY}px`;
+    function getPlayerCenter(player) {
+        return {
+            x: player.x + playerWidth / 2,
+            y: player.y + playerHeight / 2,
+        };
     }
 
-    function resetDefender() {
-        defenderX = (field.clientWidth - defender.offsetWidth) / 2;
-        defenderY = clamp(field.clientHeight * 0.48, 180, 260);
-        defenderDirection = 1;
-        placeDefender();
+    function getBallCenter() {
+        return {
+            x: ballX + ballSize / 2,
+            y: ballY + ballSize / 2,
+        };
     }
 
-    function resetPlayerAndBall(text) {
-        shotActive = false;
-        shotVX = 0;
-        shotVY = 0;
-        dribblePhase = 0;
-        lastMoveDX = 0;
-        window.clearTimeout(keeperDiveTimer);
-        resetKeeperDive();
-        playerX = (field.clientWidth - striker.offsetWidth) / 2;
-        playerY = field.clientHeight - striker.offsetHeight - 34;
-        resetDefender();
-        placePlayer();
+    function getGoalkeeperHomeY(goalSide) {
+        if (goalSide === "top") {
+            return 28;
+        }
+
+        return field.clientHeight - goalkeeperHeight - 28;
+    }
+
+    function keepRamosOutOfGoalpost() {
+        const ramos = players.away;
+        const topGoalLeft = topGoal.offsetLeft;
+        const topGoalRight = topGoalLeft + topGoal.offsetWidth;
+        const bottomGoalLeft = bottomGoal.offsetLeft;
+        const bottomGoalRight = bottomGoalLeft + bottomGoal.offsetWidth;
+        const ramosLeft = ramos.x;
+        const ramosRight = ramos.x + playerWidth;
+        const overlapsTopGoal =
+            ramosRight > topGoalLeft + 8 && ramosLeft < topGoalRight - 8;
+        const overlapsBottomGoal =
+            ramosRight > bottomGoalLeft + 8 && ramosLeft < bottomGoalRight - 8;
+
+        if (overlapsTopGoal) {
+            ramos.y = Math.max(
+                ramos.y,
+                topGoal.offsetTop + topGoal.offsetHeight + 6,
+            );
+        }
+
+        if (overlapsBottomGoal) {
+            ramos.y = Math.min(
+                ramos.y,
+                bottomGoal.offsetTop - playerHeight - 6,
+            );
+        }
+    }
+
+    function getDistance(pointA, pointB) {
+        return Math.hypot(pointA.x - pointB.x, pointA.y - pointB.y);
+    }
+
+    function positionBallOnOwner() {
+        if (!ballOwner) {
+            return;
+        }
+
+        const owner = players[ballOwner];
+        const boundsWidth = field.clientWidth;
+        const boundsHeight = field.clientHeight;
+        const dirX = owner.lastDirX || owner.defaultDirX;
+        const dirY = owner.lastDirY || owner.defaultDirY;
+        const ownerCenter = getPlayerCenter(owner);
+        ballX = clamp(
+            ownerCenter.x - ballSize / 2 + dirX * 18,
+            fieldPadding,
+            boundsWidth - ballSize - fieldPadding,
+        );
+        ballY = clamp(
+            ownerCenter.y - ballSize / 2 + dirY * 18,
+            fieldPadding,
+            boundsHeight - ballSize - fieldPadding,
+        );
+    }
+
+    function setBallOwner(teamKey, text) {
+        ballOwner = teamKey;
+        ballVX = 0;
+        ballVY = 0;
+        possessionCooldown = 14;
+        field.classList.remove("is-shot-active");
+        ball.classList.remove("is-striking");
+        positionBallOnOwner();
 
         if (text) {
             setMessage(text);
         }
     }
 
-    function placeKeeper() {
-        const maxX = field.clientWidth - keeper.offsetWidth - fieldPadding;
-        keeperX = clamp(keeperX, fieldPadding, maxX);
-        keeper.style.left = `${keeperX}px`;
+    function getNearestPlayerToBall() {
+        const ballCenter = getBallCenter();
+        const homeDistance = getDistance(
+            getPlayerCenter(players.home),
+            ballCenter,
+        );
+        const awayDistance = getDistance(
+            getPlayerCenter(players.away),
+            ballCenter,
+        );
+
+        return homeDistance <= awayDistance ? players.home : players.away;
     }
 
-    function updateKeeperDive() {
-        keeper.style.setProperty("--keeper-dive-x", `${keeperDiveOffsetX}px`);
-        keeper.style.setProperty("--keeper-dive-y", `${keeperDiveOffsetY}px`);
-        keeper.style.setProperty(
-            "--keeper-dive-rotate",
-            `${keeperDiveRotation}deg`,
+    function maybeClaimLooseBall() {
+        if (ballOwner || possessionCooldown > 0 || goalLock) {
+            return;
+        }
+
+        const ballCenter = getBallCenter();
+        const homeDistance = getDistance(
+            getPlayerCenter(players.home),
+            ballCenter,
+        );
+        const awayDistance = getDistance(
+            getPlayerCenter(players.away),
+            ballCenter,
+        );
+
+        if (
+            homeDistance <= ballPickupDistance &&
+            homeDistance <= awayDistance
+        ) {
+            setBallOwner(
+                "home",
+                "Neymar controls the ball. Attack the top goal!",
+            );
+            return;
+        }
+
+        if (awayDistance <= ballPickupDistance) {
+            setBallOwner(
+                "away",
+                "Ramos controls the ball. Attack the bottom goal!",
+            );
+        }
+    }
+
+    function handleSteal() {
+        if (!ballOwner || possessionCooldown > 0 || goalLock) {
+            return;
+        }
+
+        const owner = players[ballOwner];
+        const challenger = players[ballOwner === "home" ? "away" : "home"];
+
+        if (
+            getDistance(getPlayerCenter(owner), getPlayerCenter(challenger)) >
+            stealDistance
+        ) {
+            return;
+        }
+
+        if (challenger.key === "home") {
+            setBallOwner("home", "Neymar steals it! Shoot at the top goal!");
+        } else {
+            setBallOwner("away", "Ramos steals it! Shoot at the bottom goal!");
+        }
+    }
+
+    function movePlayerToward(player, targetX, targetY, speed, frameScale) {
+        const center = getPlayerCenter(player);
+        const offsetX = targetX - center.x;
+        const offsetY = targetY - center.y;
+        const distance = Math.hypot(offsetX, offsetY);
+
+        if (distance < 1) {
+            return;
+        }
+
+        const normalizedX = offsetX / distance;
+        const normalizedY = offsetY / distance;
+        const maxX = field.clientWidth - playerWidth - fieldPadding;
+        const maxY = field.clientHeight - playerHeight - fieldPadding;
+
+        player.lastDirX = normalizedX;
+        player.lastDirY = normalizedY;
+        player.x = clamp(
+            player.x + normalizedX * speed * frameScale,
+            fieldPadding,
+            maxX,
+        );
+        player.y = clamp(
+            player.y + normalizedY * speed * frameScale,
+            fieldPadding,
+            maxY,
+        );
+
+        if (player === players.away) {
+            keepRamosOutOfGoalpost();
+        }
+    }
+
+    function updateAwayAi(frameScale) {
+        const away = players.away;
+        const goalCenterX = field.clientWidth / 2;
+        const bottomTargetY = bottomGoal.offsetTop - 26;
+        let targetX = goalCenterX;
+        let targetY = bottomTargetY;
+        let speedMultiplier = 1.05;
+
+        if (ballOwner === "away") {
+            speedMultiplier = 1.02;
+        } else if (ballOwner === "home") {
+            const homeCenter = getPlayerCenter(players.home);
+            targetX = homeCenter.x;
+            targetY = homeCenter.y;
+            speedMultiplier = 1.12;
+        } else {
+            const ballCenter = getBallCenter();
+            targetX = ballCenter.x;
+            targetY = ballCenter.y;
+            speedMultiplier = 1.08;
+        }
+
+        movePlayerToward(
+            away,
+            targetX,
+            targetY,
+            away.baseSpeed * speedMultiplier,
+            frameScale,
+        );
+
+        if (aiKickCooldown > 0) {
+            aiKickCooldown = Math.max(0, aiKickCooldown - frameScale);
+        }
+
+        if (ballOwner !== "away" || aiKickCooldown > 0) {
+            return;
+        }
+
+        const awayCenter = getPlayerCenter(away);
+        const alignedWithGoal = Math.abs(awayCenter.x - goalCenterX) < 120;
+        const advancedEnough = awayCenter.y > field.clientHeight * 0.56;
+
+        if (alignedWithGoal && advancedEnough) {
+            aiKickCooldown = 34;
+            kickBall("away");
+        }
+    }
+
+    function updateGoalkeeper(keeper, frameScale) {
+        const goalLeft = keeper.goalElement.offsetLeft;
+        const goalRight = goalLeft + keeper.goalElement.offsetWidth;
+        const trackMinX = Math.max(fieldPadding, goalLeft - 18);
+        const trackMaxX = Math.min(
+            field.clientWidth - goalkeeperWidth - fieldPadding,
+            goalRight - goalkeeperWidth + 18,
+        );
+        const ballCenter = getBallCenter();
+        const targetX = clamp(
+            ballCenter.x - goalkeeperWidth / 2,
+            trackMinX,
+            trackMaxX,
+        );
+        const dangerBand = 170;
+        const targetY =
+            keeper.goalSide === "top"
+                ? ballCenter.y < dangerBand
+                    ? 54
+                    : getGoalkeeperHomeY("top")
+                : ballCenter.y > field.clientHeight - dangerBand
+                  ? field.clientHeight - goalkeeperHeight - 54
+                  : getGoalkeeperHomeY("bottom");
+
+        movePlayerToward(
+            keeper,
+            targetX + goalkeeperWidth / 2,
+            targetY + goalkeeperHeight / 2,
+            keeper.baseSpeed,
+            frameScale,
         );
     }
 
-    function resetKeeperDive() {
-        keeperDiveOffsetX = 0;
-        keeperDiveOffsetY = 0;
-        keeperDiveRotation = 0;
-        updateKeeperDive();
-    }
+    function tryGoalkeeperSave(keeper) {
+        if (goalLock || ballOwner) {
+            return false;
+        }
 
-    function triggerKeeperDive(targetX) {
-        const keeperCenter = keeperX + keeper.offsetWidth / 2;
-        const diveOffsetX = clamp(
-            targetX - keeperCenter,
-            -keeperDiveDistance,
-            keeperDiveDistance,
+        const ballCenter = getBallCenter();
+        const keeperCenter = getPlayerCenter(keeper);
+        const isThreateningShot =
+            keeper.goalSide === "top" ? ballVY < -0.35 : ballVY > 0.35;
+        const inSaveZone =
+            keeper.goalSide === "top"
+                ? ballCenter.y <= 132
+                : ballCenter.y >= field.clientHeight - 132;
+
+        if (!isThreateningShot || !inSaveZone) {
+            return false;
+        }
+
+        if (getDistance(keeperCenter, ballCenter) > goalkeeperSaveDistance) {
+            return false;
+        }
+
+        const clearDirectionY = keeper.goalSide === "top" ? 1 : -1;
+        const centerBias = clamp(
+            (ballCenter.x - keeperCenter.x) / (goalkeeperWidth / 2),
+            -0.9,
+            0.9,
         );
-        const diveDirection = diveOffsetX === 0 ? 0 : Math.sign(diveOffsetX);
-        const diveAmount = Math.abs(diveOffsetX) / keeperDiveDistance;
 
-        keeperDiveOffsetX = diveOffsetX;
-        keeperDiveOffsetY = 10 + diveAmount * 8;
-        keeperDiveRotation = diveDirection * (8 + diveAmount * 14);
-        updateKeeperDive();
+        ballX = clamp(
+            keeperCenter.x - ballSize / 2 + centerBias * 18,
+            fieldPadding,
+            field.clientWidth - ballSize - fieldPadding,
+        );
+        ballY = clamp(
+            keeperCenter.y - ballSize / 2 + clearDirectionY * 30,
+            fieldPadding,
+            field.clientHeight - ballSize - fieldPadding,
+        );
+        ballVX = centerBias * 4.8;
+        ballVY = clearDirectionY * 6.8;
+        possessionCooldown = 12;
+        setMessage(`${keeper.name} makes the save!`);
+        return true;
     }
 
-    function releaseKeeperDive() {
-        window.clearTimeout(keeperDiveTimer);
-        keeperDiveTimer = window.setTimeout(() => {
-            resetKeeperDive();
-        }, 340);
+    function updateGoalkeepers(frameScale) {
+        updateGoalkeeper(goalkeepers.away, frameScale);
+        updateGoalkeeper(goalkeepers.home, frameScale);
     }
 
-    function resetKeeper() {
-        keeperX = (field.clientWidth - keeper.offsetWidth) / 2;
-        resetKeeperDive();
-        placeKeeper();
+    function updatePlayerMovement(player, frameScale) {
+        let moveX = 0;
+        let moveY = 0;
+
+        if (pressedKeys.has(player.move.left)) {
+            moveX -= 1;
+        }
+
+        if (pressedKeys.has(player.move.right)) {
+            moveX += 1;
+        }
+
+        if (pressedKeys.has(player.move.up)) {
+            moveY -= 1;
+        }
+
+        if (pressedKeys.has(player.move.down)) {
+            moveY += 1;
+        }
+
+        if (!moveX && !moveY) {
+            return;
+        }
+
+        const magnitude = Math.hypot(moveX, moveY) || 1;
+        const normalizedX = moveX / magnitude;
+        const normalizedY = moveY / magnitude;
+        const maxX = field.clientWidth - playerWidth - fieldPadding;
+        const maxY = field.clientHeight - playerHeight - fieldPadding;
+
+        player.lastDirX = normalizedX;
+        player.lastDirY = normalizedY;
+        player.x = clamp(
+            player.x + normalizedX * player.baseSpeed * frameScale,
+            fieldPadding,
+            maxX,
+        );
+        player.y = clamp(
+            player.y + normalizedY * player.baseSpeed * frameScale,
+            fieldPadding,
+            maxY,
+        );
+
+        if (player === players.away) {
+            keepRamosOutOfGoalpost();
+        }
     }
 
-    function rectanglesOverlap(first, second) {
-        return (
-            first.right > second.left &&
-            first.left < second.right &&
-            first.bottom > second.top &&
-            first.top < second.bottom
+    function kickBall(teamKey) {
+        if (goalLock) {
+            return;
+        }
+
+        const kicker = teamKey ? players[teamKey] : getNearestPlayerToBall();
+
+        if (!kicker) {
+            return;
+        }
+
+        if (ballOwner && ballOwner !== kicker.key) {
+            return;
+        }
+
+        if (!ballOwner) {
+            const distanceToBall = getDistance(
+                getPlayerCenter(kicker),
+                getBallCenter(),
+            );
+
+            if (distanceToBall > ballPickupDistance + 10) {
+                return;
+            }
+        }
+
+        unlockCrowdAudio();
+        ballOwner = null;
+        possessionCooldown = 10;
+        field.classList.add("is-shot-active");
+        ball.classList.add("is-striking");
+
+        const dirX = kicker.lastDirX || kicker.defaultDirX;
+        const dirY = kicker.lastDirY || kicker.defaultDirY;
+        const goalBiasY = kicker.key === "home" ? -1.08 : 1.08;
+        const goalCenterX = field.clientWidth / 2;
+        const kickerCenter = getPlayerCenter(kicker);
+        const angleBiasX = clamp(
+            (goalCenterX - kickerCenter.x) / (field.clientWidth / 2),
+            -0.5,
+            0.5,
+        );
+
+        ballX = clamp(
+            kickerCenter.x - ballSize / 2 + dirX * 20,
+            fieldPadding,
+            field.clientWidth - ballSize - fieldPadding,
+        );
+        ballY = clamp(
+            kickerCenter.y - ballSize / 2 + dirY * 20,
+            fieldPadding,
+            field.clientHeight - ballSize - fieldPadding,
+        );
+        ballVX = (dirX * 2.2 + angleBiasX * 3.1) * kickSpeed;
+        ballVY = (dirY * 0.35 + goalBiasY) * kickSpeed;
+
+        if (Math.abs(ballVY) < 5.8) {
+            ballVY = goalBiasY * 5.8;
+        }
+
+        setMessage(
+            `${kicker.name} shoots toward the ${kicker.key === "home" ? "top" : "bottom"} goal!`,
         );
     }
 
-    function getDefenderBounds() {
-        return {
-            left: defenderX + 8,
-            right: defenderX + defender.offsetWidth - 8,
-            top: defenderY + 10,
-            bottom: defenderY + defender.offsetHeight - 24,
-        };
-    }
-
-    function playerHitsDefender() {
-        return rectanglesOverlap(
-            {
-                left: playerX + 8,
-                right: playerX + striker.offsetWidth - 8,
-                top: playerY + 10,
-                bottom: playerY + striker.offsetHeight - 24,
-            },
-            getDefenderBounds(),
-        );
-    }
-
-    function ballHitsDefender() {
-        return rectanglesOverlap(
-            {
-                left: ballX,
-                right: ballX + ball.offsetWidth,
-                top: ballY,
-                bottom: ballY + ball.offsetHeight,
-            },
-            getDefenderBounds(),
-        );
-    }
-
-    function ballHitsKeeper() {
-        const ballLeft = ballX;
-        const ballRight = ballX + ball.offsetWidth;
+    function isBallInsideGoal(goalElement, side) {
+        const goalLeft = goalElement.offsetLeft;
+        const goalRight = goalLeft + goalElement.offsetWidth;
+        const goalTop = goalElement.offsetTop;
+        const goalBottom = goalTop + goalElement.offsetHeight;
+        const ballCenterX = ballX + ballSize / 2;
         const ballTop = ballY;
-        const ballBottom = ballY + ball.offsetHeight;
-        const keeperTop = keeper.offsetTop + keeperDiveOffsetY + 14;
-        const keeperBottom = keeperTop + keeper.offsetHeight - 18;
-        const keeperLeft = keeperX + keeperDiveOffsetX + 6;
-        const keeperRight = keeperLeft + keeper.offsetWidth - 12;
+        const ballBottom = ballY + ballSize;
+        const withinGoalWidth =
+            ballCenterX >= goalLeft + 8 && ballCenterX <= goalRight - 8;
 
-        return (
-            ballRight > keeperLeft &&
-            ballLeft < keeperRight &&
-            ballBottom > keeperTop &&
-            ballTop < keeperBottom
+        if (!withinGoalWidth) {
+            return false;
+        }
+
+        if (side === "top") {
+            return ballTop <= goalBottom + 6;
+        }
+
+        return ballBottom >= goalTop - 6;
+    }
+
+    function updateLooseBall(frameScale) {
+        const maxX = field.clientWidth - ballSize - fieldPadding;
+        const maxY = field.clientHeight - ballSize - fieldPadding;
+        ballX += ballVX * frameScale;
+        ballY += ballVY * frameScale;
+        ballVX *= Math.pow(0.988, frameScale);
+        ballVY *= Math.pow(0.988, frameScale);
+
+        if (ballX <= fieldPadding) {
+            ballX = fieldPadding;
+            ballVX = Math.abs(ballVX) * 0.82;
+        }
+
+        if (ballX >= maxX) {
+            ballX = maxX;
+            ballVX = -Math.abs(ballVX) * 0.82;
+        }
+
+        if (ballY <= fieldPadding && !isBallInsideGoal(topGoal, "top")) {
+            ballY = fieldPadding;
+            ballVY = Math.abs(ballVY) * 0.82;
+        }
+
+        if (ballY >= maxY && !isBallInsideGoal(bottomGoal, "bottom")) {
+            ballY = maxY;
+            ballVY = -Math.abs(ballVY) * 0.82;
+        }
+
+        if (Math.abs(ballVX) < 0.06) {
+            ballVX = 0;
+        }
+
+        if (Math.abs(ballVY) < 0.06) {
+            ballVY = 0;
+            field.classList.remove("is-shot-active");
+            ball.classList.remove("is-striking");
+        }
+    }
+
+    function scoreGoal(teamKey) {
+        if (goalLock) {
+            return;
+        }
+
+        goalLock = true;
+        ballOwner = null;
+        ballVX = 0;
+        ballVY = 0;
+        field.classList.remove("is-shot-active");
+        ball.classList.remove("is-striking");
+
+        if (teamKey === "home") {
+            homeGoals += 1;
+        } else {
+            awayGoals += 1;
+        }
+
+        updateScoreboard();
+        const totalGoals = homeGoals + awayGoals;
+        const prize = getPrizeForGoal(totalGoals, players[teamKey].name);
+        updatePrize(prize, true);
+        showCelebration(teamKey, prize);
+        playCrowdCheer();
+        setMessage(
+            `${players[teamKey].name} scores! ${players[teamKey].name} attacks again after the restart.`,
         );
-    }
-
-    function ballIsGoal() {
-        const goalLeft = (field.clientWidth - goal.offsetWidth) / 2;
-        const goalRight = goalLeft + goal.offsetWidth;
-        const ballCenter = ballX + ball.offsetWidth / 2;
-        const ballTop = ballY + ball.offsetHeight / 2;
-
-        return (
-            ballTop <= goal.offsetTop + goal.offsetHeight &&
-            ballCenter > goalLeft + 8 &&
-            ballCenter < goalRight - 8
-        );
-    }
-
-    function flashGoal() {
-        field.classList.add("goal-flash");
-        window.setTimeout(() => field.classList.remove("goal-flash"), 300);
-    }
-
-    function restartPlay(text) {
         window.clearTimeout(restartTimer);
         restartTimer = window.setTimeout(() => {
-            resetPlayerAndBall(text);
-        }, 320);
+            goalLock = false;
+            resetPositions(teamKey, false);
+        }, 1750);
     }
 
-    function resolveShot() {
-        if (!shotActive) {
+    function checkForGoal() {
+        if (goalLock) {
             return;
         }
 
-        if (ballHitsDefender()) {
-            shotActive = false;
-            releaseKeeperDive();
-            restartPlay("Ramos blocked the shot! Dribble around him first.");
+        if (isBallInsideGoal(topGoal, "top")) {
+            scoreGoal("home");
             return;
         }
 
-        if (ballHitsKeeper()) {
-            shotActive = false;
-            releaseKeeperDive();
-            saves += 1;
-            updateScore();
-            restartPlay("Brilliant save by the goalkeeper!");
-            return;
-        }
-
-        if (ballIsGoal()) {
-            shotActive = false;
-            releaseKeeperDive();
-            goals += 1;
-            updateScore();
-            flashGoal();
-            restartPlay("Goal! Fantastic finish from the striker!");
-            return;
-        }
-
-        if (ballY + ball.offsetHeight / 2 <= 0) {
-            shotActive = false;
-            releaseKeeperDive();
-            restartPlay("Shot missed the target. Try again!");
+        if (isBallInsideGoal(bottomGoal, "bottom")) {
+            scoreGoal("away");
         }
     }
 
-    function movePlayer(dx, dy) {
-        if (shotActive) {
-            return;
+    function resetPositions(ownerKey = "home", resetMessage = true) {
+        const mode = getCurrentMode();
+        const centerX = field.clientWidth / 2 - playerWidth / 2;
+        players.home.x = centerX;
+        players.home.y = field.clientHeight - playerHeight - 64;
+        players.away.x = centerX;
+        players.away.y = 64;
+        players.home.lastDirX = 0;
+        players.home.lastDirY = -1;
+        players.away.lastDirX = 0;
+        players.away.lastDirY = 1;
+        goalkeepers.away.x = field.clientWidth / 2 - goalkeeperWidth / 2;
+        goalkeepers.away.y = getGoalkeeperHomeY("top");
+        goalkeepers.home.x = field.clientWidth / 2 - goalkeeperWidth / 2;
+        goalkeepers.home.y = getGoalkeeperHomeY("bottom");
+        ballOwner = ownerKey;
+        possessionCooldown = 18;
+        ballVX = 0;
+        ballVY = 0;
+        aiKickCooldown = 0;
+        positionBallOnOwner();
+        renderPlayer(players.home);
+        renderPlayer(players.away);
+        renderPlayer(goalkeepers.away);
+        renderPlayer(goalkeepers.home);
+        renderBall();
+
+        if (resetMessage) {
+            setMessage(mode.readyMessage);
         }
-
-        const previousX = playerX;
-        const previousY = playerY;
-
-        lastMoveDX = dx;
-        dribblePhase += 0.85 + Math.abs(dx) * 0.5 + Math.abs(dy) * 0.3;
-        playerX += dx * step;
-        playerY += dy * step;
-        placePlayer();
-
-        if (playerHitsDefender()) {
-            playerX = previousX;
-            playerY = previousY;
-            dribblePhase += 0.45;
-            placePlayer();
-            setMessage("Ramos stepped in. Dribble past him to create space!");
-        }
-
-        field.focus();
     }
 
-    function shootBall() {
-        if (shotActive) {
-            return;
+    function resetMatch() {
+        window.clearTimeout(restartTimer);
+        window.clearTimeout(celebrationTimer);
+        window.clearTimeout(prizeTimer);
+        hideCelebration();
+        homeGoals = 0;
+        awayGoals = 0;
+        goalLock = false;
+        updateScoreboard();
+        updatePrize(lockedPrize, false);
+        resetPositions("home", true);
+    }
+
+    function animate(timestamp) {
+        if (!lastFrameTime) {
+            lastFrameTime = timestamp;
         }
 
-        const goalCenter = field.clientWidth / 2;
-        const ballCenter = ballX + ball.offsetWidth / 2;
+        const frameScale = Math.min((timestamp - lastFrameTime) / 16.6667, 2.2);
+        lastFrameTime = timestamp;
 
-        shotActive = true;
-        shotVX = clamp((goalCenter - ballCenter) / 26, -3.2, 3.2);
-        shotVY = shotLift;
-        triggerKeeperDive(ballCenter);
-        setMessage("Shot taken! Beat the goalkeeper!");
-        field.focus();
+        if (possessionCooldown > 0) {
+            possessionCooldown = Math.max(0, possessionCooldown - frameScale);
+        }
+
+        if (!goalLock) {
+            updatePlayerMovement(players.home, frameScale);
+
+            if (currentMatchMode === "solo") {
+                updateAwayAi(frameScale);
+            } else {
+                updatePlayerMovement(players.away, frameScale);
+            }
+
+            updateGoalkeepers(frameScale);
+
+            if (ballOwner) {
+                positionBallOnOwner();
+            } else {
+                updateLooseBall(frameScale);
+            }
+
+            tryGoalkeeperSave(goalkeepers.away);
+            tryGoalkeeperSave(goalkeepers.home);
+
+            handleSteal();
+            maybeClaimLooseBall();
+
+            if (ballOwner) {
+                positionBallOnOwner();
+            }
+
+            checkForGoal();
+        }
+
+        renderPlayer(players.home);
+        renderPlayer(players.away);
+        renderPlayer(goalkeepers.away);
+        renderPlayer(goalkeepers.home);
+        renderBall();
+        window.requestAnimationFrame(animate);
     }
 
     function handleKeydown(event) {
-        const moves = {
-            ArrowUp: [0, -1],
-            ArrowDown: [0, 1],
-            ArrowLeft: [-1, 0],
-            ArrowRight: [1, 0],
-            w: [0, -1],
-            s: [0, 1],
-            a: [-1, 0],
-            d: [1, 0],
-            W: [0, -1],
-            S: [0, 1],
-            A: [-1, 0],
-            D: [1, 0],
-        };
-
-        if (event.code === "Space") {
-            event.preventDefault();
-            shootBall();
+        if (!trackedKeys.has(event.code)) {
             return;
         }
 
-        if (!moves[event.key]) {
+        if (
+            currentMatchMode === "solo" &&
+            (event.code === players.away.kick ||
+                Object.values(players.away.move).includes(event.code))
+        ) {
             return;
         }
 
         event.preventDefault();
-        movePlayer(...moves[event.key]);
+        unlockCrowdAudio();
+
+        if (pressedKeys.has(event.code)) {
+            return;
+        }
+
+        pressedKeys.add(event.code);
+
+        if (event.code === players.home.kick) {
+            kickBall("home");
+        }
+
+        if (event.code === players.away.kick) {
+            kickBall("away");
+        }
     }
 
-    function animateKeeper() {
-        const maxX = field.clientWidth - keeper.offsetWidth - fieldPadding;
-        const activeKeeperSpeed = shotActive ? keeperSpeed * 1.15 : keeperSpeed;
-
-        const defenderTargetX = shotActive
-            ? ballX + ball.offsetWidth / 2 - defender.offsetWidth / 2
-            : playerX + striker.offsetWidth / 2 - defender.offsetWidth / 2;
-        const defenderTargetY = shotActive
-            ? clamp(
-                  ballY + 40,
-                  170,
-                  field.clientHeight - defender.offsetHeight - 150,
-              )
-            : clamp(
-                  playerY - 120,
-                  170,
-                  field.clientHeight - defender.offsetHeight - 150,
-              );
-        const defenderDeltaX = defenderTargetX - defenderX;
-        const defenderDeltaY = defenderTargetY - defenderY;
-
-        if (Math.abs(defenderDeltaX) > 2) {
-            defenderDirection = defenderDeltaX < 0 ? -1 : 1;
-            defenderX +=
-                defenderDirection *
-                Math.min(defenderSpeed, Math.abs(defenderDeltaX));
-        }
-
-        if (Math.abs(defenderDeltaY) > 1) {
-            defenderY +=
-                Math.sign(defenderDeltaY) *
-                Math.min(defenderSpeed * 0.55, Math.abs(defenderDeltaY));
-        }
-
-        placeDefender();
-
-        if (shotActive) {
-            ballX += shotVX;
-            ballY += shotVY;
-            shotVY += 0.05;
-            placeBall();
-            ball.style.transform = `rotate(${(ballX - ballY) * 1.4}deg)`;
-            const ballCenter = ballX + ball.offsetWidth / 2;
-            const keeperCenter = keeperX + keeper.offsetWidth / 2;
-
-            if (Math.abs(ballCenter - keeperCenter) > 4) {
-                keeperDirection = ballCenter < keeperCenter ? -1 : 1;
-            }
-
-            keeperX += keeperDirection * activeKeeperSpeed;
-            keeperX = clamp(keeperX, fieldPadding, maxX);
-            placeKeeper();
-            triggerKeeperDive(ballCenter);
-            resolveShot();
-        } else {
-            keeperX += keeperDirection * activeKeeperSpeed;
-
-            if (keeperX <= fieldPadding || keeperX >= maxX) {
-                keeperDirection *= -1;
-                keeperX = clamp(keeperX, fieldPadding, maxX);
-            }
-
-            placeKeeper();
-        }
-
-        window.requestAnimationFrame(animateKeeper);
+    function handleKeyup(event) {
+        pressedKeys.delete(event.code);
     }
 
-    controlButtons.forEach((button) => {
+    function syncFullscreenButton() {
+        const isFullscreen = document.fullscreenElement === fullscreenTarget;
+        fullscreenButton.textContent = isFullscreen
+            ? "Exit Fullscreen"
+            : "Fullscreen";
+        fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+    }
+
+    function toggleFullscreen() {
+        if (!document.fullscreenEnabled) {
+            setMessage("Fullscreen is not supported in this browser.");
+            return;
+        }
+
+        const fullscreenAction =
+            document.fullscreenElement === fullscreenTarget
+                ? document.exitFullscreen()
+                : fullscreenTarget.requestFullscreen();
+
+        fullscreenAction
+            .then(() => {
+                field.focus();
+            })
+            .catch(() => {
+                setMessage("Could not switch fullscreen mode.");
+            });
+    }
+
+    resetButton.addEventListener("click", () => {
+        resetMatch();
+    });
+
+    modeButtons.forEach((button) => {
         button.addEventListener("click", () => {
-            movePlayer(Number(button.dataset.dx), Number(button.dataset.dy));
+            setMatchMode(button.dataset.matchMode);
         });
     });
 
     shootButton.addEventListener("click", () => {
-        shootBall();
+        unlockCrowdAudio();
+        kickBall(ballOwner || getNearestPlayerToBall().key);
+        field.focus();
     });
 
-    resetButton.addEventListener("click", () => {
-        window.clearTimeout(restartTimer);
-        window.clearTimeout(keeperDiveTimer);
-        goals = 0;
-        saves = 0;
-        updateScore();
-        keeperDirection = 1;
-        resetKeeper();
-        resetPlayerAndBall("Game reset. Move the player and shoot!");
+    fullscreenButton.addEventListener("click", () => {
+        toggleFullscreen();
     });
 
-    field.addEventListener("click", () => field.focus());
+    field.addEventListener("click", () => {
+        unlockCrowdAudio();
+        field.focus();
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+        syncFullscreenButton();
+        field.focus();
+    });
+
     window.addEventListener("resize", () => {
-        window.clearTimeout(restartTimer);
-        window.clearTimeout(keeperDiveTimer);
-        resetKeeper();
-        resetPlayerAndBall("Field resized. Line up another shot!");
+        lastFrameTime = 0;
+        resetPositions(ballOwner || "home", false);
+        setMessage(getCurrentMode().resizeMessage);
     });
-    document.addEventListener("keydown", handleKeydown);
 
-    updateScore();
-    resetKeeper();
-    resetPlayerAndBall(
-        "Use Arrow Keys or W A S D to move, then press Space or Shoot.",
-    );
-    animateKeeper();
+    document.addEventListener("keydown", handleKeydown);
+    document.addEventListener("keyup", handleKeyup);
+
+    syncFullscreenButton();
+    syncMatchModeUI();
+    updateScoreboard();
+    updatePrize(lockedPrize, false);
+    hideCelebration();
+    resetPositions("home", true);
+    window.requestAnimationFrame(animate);
 }
